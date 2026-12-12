@@ -11,9 +11,9 @@ Copy `.env.example` to `.env` in the repository root and fill in your local cred
 | `DATABASE_URL` | M3 | SQLAlchemy database URI | `sqlite:///aeronexus_local.db` |
 | `GROQ_API_KEY` | M1 | Groq API key from [console.groq.com/keys](https://console.groq.com/keys) | `""` |
 | `GROQ_BASE_URL` | M1 | Groq OpenAI-compatible base URL | `https://api.groq.com/openai/v1` |
-| `GROQ_PRIMARY_MODEL` | M1 | Primary Groq model ID | `llama-3.3-70b-versatile` |
-| `GROQ_FALLBACK_MODEL` | M1 | Single fallback model ID | `llama-3.1-8b-instant` |
-| `GROQ_FALLBACK_MODELS` | M1 | Ordered comma-separated fallback list | `llama-3.1-8b-instant,llama3-70b-8192` |
+| `GROQ_PRIMARY_MODEL` | M1 | Primary Groq model ID | `openai/gpt-oss-120b` |
+| `GROQ_FALLBACK_MODEL` | M1 | Single fallback model ID | `qwen/qwen3.8-27b` |
+| `GROQ_FALLBACK_MODELS` | M1 | Ordered comma-separated fallback list | `qwen/qwen3.8-27b,openai/gpt-oss-20b` |
 | `GROQ_TIMEOUT_SECONDS` | M1 | HTTP timeout for Groq requests | `20` |
 | `AVIATION_PROVIDER` | M1 | Aviation adapter (`mock` or `aviationstack`) | `mock` |
 | `AVIATION_API_KEY` | M1 | AviationStack API key | `""` |

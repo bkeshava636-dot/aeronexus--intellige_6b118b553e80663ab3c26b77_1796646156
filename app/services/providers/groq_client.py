@@ -183,6 +183,6 @@ class GroqClient:
                 {"role": "user", "content": '{"ping": true}'},
             ],
             temperature=0.0,
-            max_tokens=64,
+            max_tokens=256,
             json_mode=True,
         )

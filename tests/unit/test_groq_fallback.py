@@ -14,8 +14,8 @@ from app.services.providers import GroqClient, ProviderError
 def _make_groq_config(**overrides: str):
     env = {
         "GROQ_API_KEY": "gsk_test_dummy_key_value",
-        "GROQ_PRIMARY_MODEL": "llama-3.3-70b-versatile",
-        "GROQ_FALLBACK_MODELS": "llama-3.1-8b-instant,llama3-70b-8192",
+        "GROQ_PRIMARY_MODEL": "openai/gpt-oss-120b",
+        "GROQ_FALLBACK_MODELS": "qwen/qwen3.8-27b,openai/gpt-oss-20b",
     }
     env.update(overrides)
     return load_config(env, load_dotenv_file=False).groq
@@ -28,7 +28,7 @@ def test_groq_mock_mode_when_key_missing():
     result = client.health_check()
     assert result.data_source == "mock"
     assert result.provider == "groq"
-    assert result.model == "llama-3.3-70b-versatile"
+    assert result.model == "openai/gpt-oss-120b"
     assert isinstance(result.data, dict)
 
 
@@ -49,17 +49,17 @@ def test_groq_primary_model_order_and_success():
 
     cfg = _make_groq_config()
     assert cfg.ordered_models == (
-        "llama-3.3-70b-versatile",
-        "llama-3.1-8b-instant",
-        "llama3-70b-8192",
+        "openai/gpt-oss-120b",
+        "qwen/qwen3.8-27b",
+        "openai/gpt-oss-20b",
     )
 
     client = GroqClient(cfg, transport=httpx.MockTransport(handler))
     result = client.generate_structured([{"role": "user", "content": "test"}])
 
-    assert seen_models == ["llama-3.3-70b-versatile"]
+    assert seen_models == ["openai/gpt-oss-120b"]
     assert result.data_source == "live"
-    assert result.model == "llama-3.3-70b-versatile"
+    assert result.model == "openai/gpt-oss-120b"
     assert result.data == {"status": "ok", "plan": "hold gate"}
 
 
@@ -70,9 +70,9 @@ def test_groq_falls_back_on_rate_limit_and_invalid_json():
         body = json.loads(request.content.decode("utf-8"))
         model = body["model"]
         seen_models.append(model)
-        if model == "llama-3.3-70b-versatile":
+        if model == "openai/gpt-oss-120b":
             return httpx.Response(429, json={"error": {"message": "Rate limit reached"}})
-        if model == "llama-3.1-8b-instant":
+        if model == "qwen/qwen3.8-27b":
             return httpx.Response(
                 200,
                 json={"choices": [{"message": {"content": "not valid json"}}]},
@@ -87,11 +87,11 @@ def test_groq_falls_back_on_rate_limit_and_invalid_json():
     result = client.generate_structured([{"role": "user", "content": "recover"}])
 
     assert seen_models == [
-        "llama-3.3-70b-versatile",
-        "llama-3.1-8b-instant",
-        "llama3-70b-8192",
+        "openai/gpt-oss-120b",
+        "qwen/qwen3.8-27b",
+        "openai/gpt-oss-20b",
     ]
-    assert result.model == "llama3-70b-8192"
+    assert result.model == "openai/gpt-oss-20b"
     assert result.data == {"recovered": True}
     assert len(result.attempts) == 3
     assert result.attempts[0]["status"] == "rate_limited"
@@ -106,7 +106,7 @@ def test_groq_falls_back_on_timeout():
         body = json.loads(request.content.decode("utf-8"))
         model = body["model"]
         seen_models.append(model)
-        if model == "llama-3.3-70b-versatile":
+        if model == "openai/gpt-oss-120b":
             raise httpx.ReadTimeout("timed out", request=request)
         return httpx.Response(
             200,
@@ -117,8 +117,8 @@ def test_groq_falls_back_on_timeout():
     client = GroqClient(cfg, transport=httpx.MockTransport(handler))
     result = client.generate_structured([{"role": "user", "content": "ping"}])
 
-    assert seen_models == ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"]
-    assert result.model == "llama-3.1-8b-instant"
+    assert seen_models == ["openai/gpt-oss-120b", "qwen/qwen3.8-27b"]
+    assert result.model == "qwen/qwen3.8-27b"
 
 
 def test_groq_raises_when_all_models_fail():

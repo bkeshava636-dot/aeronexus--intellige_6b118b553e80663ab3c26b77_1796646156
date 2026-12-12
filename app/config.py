@@ -35,8 +35,8 @@ SUPPORTED_AIRPORTS: dict[str, dict[str, object]] = {
     },
 }
 
-DEFAULT_GROQ_PRIMARY_MODEL = "llama-3.3-70b-versatile"
-DEFAULT_GROQ_FALLBACK_MODELS = ("llama-3.1-8b-instant", "llama3-70b-8192")
+DEFAULT_GROQ_PRIMARY_MODEL = "openai/gpt-oss-120b"
+DEFAULT_GROQ_FALLBACK_MODELS = ("qwen/qwen3.8-27b", "openai/gpt-oss-20b")
 
 
 def _parse_bool(value: str | None, default: bool = False) -> bool:
