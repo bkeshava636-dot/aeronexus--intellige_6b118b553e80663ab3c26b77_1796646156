@@ -1,0 +1,19 @@
+{
+  "airport_code": "ALL",
+  "data_source": "mock",
+  "updated_at_utc": "2026-12-19T10:30:00Z",
+  "items": [
+    { "crew_id": "CRW-201", "name": "Capt. R. Verma (Synthetic)", "role": "captain", "airport_code": "HYD", "assigned_flight_id": "AI202", "status": "at_risk", "duty_hours_used": 10.5, "duty_limit_hours": 12.0, "fdtl_risk": "high", "qualification": "A320neo / CAT III", "base_airport": "HYD", "data_source": "mock" },
+    { "crew_id": "CRW-202", "name": "F/O S. Nair (Synthetic)", "role": "first_officer", "airport_code": "HYD", "assigned_flight_id": "AI202", "status": "on_duty", "duty_hours_used": 7.8, "duty_limit_hours": 12.0, "fdtl_risk": "low", "qualification": "A320neo", "base_airport": "HYD", "data_source": "mock" },
+    { "crew_id": "CRW-203", "name": "Capt. K. Reddy (Synthetic)", "role": "captain", "airport_code": "HYD", "assigned_flight_id": null, "status": "standby", "duty_hours_used": 1.5, "duty_limit_hours": 12.0, "fdtl_risk": "low", "qualification": "A320neo / A321", "base_airport": "HYD", "data_source": "mock" },
+    { "crew_id": "CRW-204", "name": "P. Deshmukh (Synthetic)", "role": "cabin_lead", "airport_code": "HYD", "assigned_flight_id": "UK876", "status": "on_duty", "duty_hours_used": 6.4, "duty_limit_hours": 11.0, "fdtl_risk": "low", "qualification": "A320 Family", "base_airport": "HYD", "data_source": "mock" },
+    { "crew_id": "CRW-205", "name": "M. Joseph (Synthetic)", "role": "ground_ops", "airport_code": "HYD", "assigned_flight_id": "SG408", "status": "on_duty", "duty_hours_used": 5.0, "duty_limit_hours": 10.0, "fdtl_risk": "low", "qualification": "Gate / Turnaround", "base_airport": "HYD", "data_source": "mock" },
+    { "crew_id": "CRW-206", "name": "Capt. A. Kulkarni (Synthetic)", "role": "captain", "airport_code": "BOM", "assigned_flight_id": "6E512", "status": "at_risk", "duty_hours_used": 11.3, "duty_limit_hours": 12.0, "fdtl_risk": "high", "qualification": "A320neo / Low Vis", "base_airport": "BOM", "data_source": "mock" },
+    { "crew_id": "CRW-207", "name": "F/O T. Menon (Synthetic)", "role": "first_officer", "airport_code": "BOM", "assigned_flight_id": "6E512", "status": "rest_required", "duty_hours_used": 11.8, "duty_limit_hours": 12.0, "fdtl_risk": "high", "qualification": "A320neo", "base_airport": "BOM", "data_source": "mock" },
+    { "crew_id": "CRW-208", "name": "Capt. N. Joshi (Synthetic)", "role": "captain", "airport_code": "BOM", "assigned_flight_id": null, "status": "standby", "duty_hours_used": 0.5, "duty_limit_hours": 12.0, "fdtl_risk": "low", "qualification": "A320 / A321", "base_airport": "BOM", "data_source": "mock" },
+    { "crew_id": "CRW-209", "name": "S. Chatterjee (Synthetic)", "role": "cabin_crew", "airport_code": "BOM", "assigned_flight_id": "UK944", "status": "standby", "duty_hours_used": 4.2, "duty_limit_hours": 11.0, "fdtl_risk": "low", "qualification": "A321neo", "base_airport": "BOM", "data_source": "mock" },
+    { "crew_id": "CRW-210", "name": "Capt. V. Rao (Synthetic)", "role": "captain", "airport_code": "VTZ", "assigned_flight_id": "6E719", "status": "on_duty", "duty_hours_used": 8.6, "duty_limit_hours": 12.0, "fdtl_risk": "medium", "qualification": "A320neo", "base_airport": "VTZ", "data_source": "mock" },
+    { "crew_id": "CRW-211", "name": "F/O H. Patnaik (Synthetic)", "role": "first_officer", "airport_code": "VTZ", "assigned_flight_id": null, "status": "standby", "duty_hours_used": 2.0, "duty_limit_hours": 12.0, "fdtl_risk": "low", "qualification": "A320neo", "base_airport": "VTZ", "data_source": "mock" },
+    { "crew_id": "CRW-212", "name": "D. Kavya (Synthetic)", "role": "cabin_lead", "airport_code": "VTZ", "assigned_flight_id": "AI452", "status": "on_duty", "duty_hours_used": 4.5, "duty_limit_hours": 11.0, "fdtl_risk": "low", "qualification": "A320", "base_airport": "VTZ", "data_source": "mock" }
+  ]
+}

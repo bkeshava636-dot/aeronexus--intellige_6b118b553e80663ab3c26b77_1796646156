@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import kpi_card, source_banner %}
+
+{% block title %}Crew{% endblock %}
+{% block page_heading %}Crew Roster &amp; FDTL Monitoring{% endblock %}
+{% block page_subheading %}Flight duty time limits, standby availability &amp; replacement candidates{% endblock %}
+
+{% block content %}
+{{ source_banner('crew-source-banner', 'Showing mock crew roster records pending M3 database & M4 backend APIs.') }}
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">{{ kpi_card('crew-total', 'Total Crew Listed', 'bi-person-badge', '#eff6ff', '#1d4ed8') }}</div>
+  <div class="col-6 col-lg-3">{{ kpi_card('crew-onduty', 'On Duty', 'bi-check2-circle', '#ecfdf5', '#059669') }}</div>
+  <div class="col-6 col-lg-3">{{ kpi_card('crew-standby', 'Standby Ready', 'bi-person-check', '#f0f9ff', '#0284c7') }}</div>
+  <div class="col-6 col-lg-3">{{ kpi_card('crew-fdtl', 'FDTL At Risk', 'bi-exclamation-triangle', '#fef2f2', '#dc2626') }}</div>
+</div>
+
+<div class="an-card">
+  <div class="an-card-header flex-wrap">
+    <h2 class="an-card-title"><i class="bi bi-table"></i> Crew Assignments &amp; Duty Limits</h2>
+    <span class="small text-muted" id="crewResultCount">0 crew members</span>
+  </div>
+  <div class="an-filter-bar">
+    <input type="search" class="form-control form-control-sm" id="crewSearch" placeholder="Search ID, name, flight, qualification…" style="max-width: 260px;">
+    <select class="form-select form-select-sm" id="crewRoleFilter" style="width: auto;">
+      <option value="">All Roles</option>
+      <option value="captain">Captain</option>
+      <option value="first_officer">First Officer</option>
+      <option value="cabin_lead">Cabin Lead</option>
+      <option value="cabin_crew">Cabin Crew</option>
+      <option value="ground_ops">Ground Ops</option>
+    </select>
+    <select class="form-select form-select-sm" id="crewStatusFilter" style="width: auto;">
+      <option value="">All Statuses</option>
+      <option value="on_duty">On Duty</option>
+      <option value="standby">Standby</option>
+      <option value="at_risk">At Risk</option>
+      <option value="rest_required">Rest Required</option>
+    </select>
+    <button type="button" class="btn btn-sm btn-outline-secondary ms-auto" id="crewClearFilters">Clear</button>
+  </div>
+  <div class="an-table-wrap">
+    <table class="an-table">
+      <thead>
+        <tr>
+          <th>Crew ID</th>
+          <th>Name</th>
+          <th>Role</th>
+          <th>Base / Airport</th>
+          <th>Assigned Flight</th>
+          <th>Status</th>
+          <th>Duty Hours Used</th>
+          <th>FDTL Risk</th>
+          <th>Qualification</th>
+          <th>Source</th>
+        </tr>
+      </thead>
+      <tbody id="crewTableBody">
+        <tr><td colspan="10" class="text-center text-muted py-4">Loading crew roster…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/crew.js') }}"></script>
+{% endblock %}

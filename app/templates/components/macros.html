@@ -1,0 +1,41 @@
+{# Reusable Jinja2 UI Macros for AeroNexus (M2) #}
+
+{% macro kpi_card(id_prefix, label, icon, icon_bg='#eff6ff', icon_color='#1d4ed8', value='--', meta='Loading...') %}
+<div class="an-kpi-card" id="{{ id_prefix }}-card">
+  <div class="an-kpi-top">
+    <span class="an-kpi-label">{{ label }}</span>
+    <span class="an-kpi-icon" style="background: {{ icon_bg }}; color: {{ icon_color }};">
+      <i class="bi {{ icon }}"></i>
+    </span>
+  </div>
+  <div class="an-kpi-value" id="{{ id_prefix }}-value">{{ value }}</div>
+  <div class="an-kpi-meta" id="{{ id_prefix }}-meta">{{ meta }}</div>
+</div>
+{% endmacro %}
+
+{% macro source_banner(id='page-source-banner', message='Loading operational data source status...') %}
+<div class="an-source-banner" id="{{ id }}" role="status" aria-live="polite">
+  <div class="d-flex align-items-center gap-2">
+    <i class="bi bi-info-circle-fill"></i>
+    <span id="{{ id }}-text">{{ message }}</span>
+  </div>
+  <div class="d-flex align-items-center gap-2">
+    <span class="an-badge an-badge-warning" id="{{ id }}-badge">MOCK</span>
+    <span class="small tabular-nums" id="{{ id }}-updated">—</span>
+  </div>
+</div>
+{% endmacro %}
+
+{% macro section_header(title, subtitle='', badge_text='') %}
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
+  <div>
+    <h2 class="h5 fw-bold mb-1" style="letter-spacing: -0.015em;">{{ title }}</h2>
+    {% if subtitle %}
+      <p class="text-secondary small mb-0">{{ subtitle }}</p>
+    {% endif %}
+  </div>
+  {% if badge_text %}
+    <span class="an-badge an-badge-info">{{ badge_text }}</span>
+  {% endif %}
+</div>
+{% endmacro %}

@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import kpi_card, source_banner %}
+
+{% block title %}Operational Reports{% endblock %}
+{% block page_heading %}Operational Reports &amp; Audit Exports{% endblock %}
+{% block page_subheading %}Performance metrics, disruption analytics &amp; export entry points (backend reporting owned by M4/M6){% endblock %}
+
+{% block content %}
+{{ source_banner('reports-source-banner', 'Report figures come from mock fixtures until M4/M6 reporting & audit APIs are integrated.') }}
+
+<!-- Filter & Export Bar -->
+<div class="an-card mb-4">
+  <div class="an-card-body py-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <label for="reportRangeSelect" class="small fw-semibold text-muted mb-0">Window:</label>
+      <select class="form-select form-select-sm" id="reportRangeSelect" style="width:auto;">
+        <option value="24h">Last 24 Hours</option>
+        <option value="7d">Last 7 Days</option>
+        <option value="30d">Last 30 Days</option>
+      </select>
+      <span class="small text-muted ms-2">Airport filter follows header selector (<strong id="reportAirportLabel">ALL</strong>)</span>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <button type="button" class="btn btn-sm btn-outline-primary" id="exportCsvBtn">
+        <i class="bi bi-file-earmark-spreadsheet me-1"></i>Export CSV
+      </button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="exportJsonBtn">
+        <i class="bi bi-filetype-json me-1"></i>Export JSON
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- KPI Summary -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3">{{ kpi_card('rep-otp', 'On-Time Performance', 'bi-check2-circle', '#ecfdf5', '#059669') }}</div>
+  <div class="col-6 col-xl-3">{{ kpi_card('rep-disruptions', 'Total Disruptions', 'bi-exclamation-triangle', '#fef2f2', '#dc2626') }}</div>
+  <div class="col-6 col-xl-3">{{ kpi_card('rep-recovery', 'Avg Recovery Time', 'bi-stopwatch', '#eff6ff', '#1d4ed8') }}</div>
+  <div class="col-6 col-xl-3">{{ kpi_card('rep-pax', 'Pax Reaccommodated', 'bi-people-fill', '#fffbeb', '#d97706') }}</div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-6">
+    <div class="an-card h-100">
+      <div class="an-card-header">
+        <h2 class="an-card-title"><i class="bi bi-building"></i> Airport Flight Performance</h2>
+      </div>
+      <div class="an-card-body">
+        <div class="an-chart-wrap is-tall"><canvas id="reportAirportPerfChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="an-card h-100">
+      <div class="an-card-header">
+        <h2 class="an-card-title"><i class="bi bi-pie-chart-fill"></i> Disruption Root Causes</h2>
+      </div>
+      <div class="an-card-body">
+        <div class="an-chart-wrap is-tall"><canvas id="reportCauseChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="an-card mb-4">
+  <div class="an-card-header">
+    <h2 class="an-card-title"><i class="bi bi-graph-up-arrow"></i> Recovery Time &amp; Impact Trend</h2>
+  </div>
+  <div class="an-card-body">
+    <div class="an-chart-wrap"><canvas id="reportTrendChart"></canvas></div>
+  </div>
+</div>
+
+<!-- Audit Summary Table -->
+<div class="an-card">
+  <div class="an-card-header">
+    <h2 class="an-card-title"><i class="bi bi-journal-text"></i> Disruption &amp; Recovery Audit Summary</h2>
+    <span class="small text-muted">Export contract: <code>GET /api/v1/reports/export</code></span>
+  </div>
+  <div class="an-table-wrap">
+    <table class="an-table">
+      <thead>
+        <tr>
+          <th>Date / Time (IST)</th>
+          <th>Airport</th>
+          <th>Flight</th>
+          <th>Type</th>
+          <th>Severity</th>
+          <th>Pax Impact</th>
+          <th>Recovery Time</th>
+          <th>Status</th>
+          <th>Source</th>
+        </tr>
+      </thead>
+      <tbody id="reportAuditBody">
+        <tr><td colspan="9" class="text-center text-muted py-4">Loading audit records…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+<script src="{{ url_for('static', filename='js/pages/reports.js') }}"></script>
+{% endblock %}

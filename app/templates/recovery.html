@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import source_banner %}
+
+{% block title %}Recovery Plan{% endblock %}
+{% block page_heading %}Recovery Plan &amp; Impact Analysis{% endblock %}
+{% block page_subheading %}Structured recovery recommendations supplied via the canonical AgentState contract{% endblock %}
+
+{% block content %}
+{{ source_banner('recovery-source-banner', 'MOCK RECOVERY DATA — Not real Groq AI output. Live plans require M1/M5 Resolution Agent integration.') }}
+
+<!-- Summary Header Card -->
+<div class="an-card mb-4" id="recoverySummaryCard">
+  <div class="an-card-body">
+    <div class="an-empty-state py-4">Loading recovery plan…</div>
+  </div>
+</div>
+
+<!-- Impact Grid -->
+<div class="row g-3 mb-4" id="recoveryImpactGrid"></div>
+
+<!-- Actions + Notifications -->
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="an-card h-100">
+      <div class="an-card-header flex-wrap">
+        <h2 class="an-card-title"><i class="bi bi-list-check"></i> Proposed Recovery Actions</h2>
+        <div class="btn-group btn-group-sm" role="group" aria-label="Filter recovery actions by priority">
+          <button type="button" class="btn btn-outline-secondary active" data-priority-filter="ALL">All</button>
+          <button type="button" class="btn btn-outline-danger" data-priority-filter="P1">P1</button>
+          <button type="button" class="btn btn-outline-warning" data-priority-filter="P2">P2</button>
+          <button type="button" class="btn btn-outline-primary" data-priority-filter="P3">P3</button>
+        </div>
+      </div>
+      <div class="an-card-body p-0" id="recoveryActionsBody">
+        <div class="an-empty-state py-4">Loading recovery actions…</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="an-card mb-3">
+      <div class="an-card-header">
+        <h2 class="an-card-title"><i class="bi bi-whatsapp"></i> Passenger Notifications</h2>
+        <span class="an-badge an-badge-warning">Simulated</span>
+      </div>
+      <div class="an-card-body p-0" id="recoveryNotificationsBody">
+        <div class="an-empty-state py-4">Loading notifications…</div>
+      </div>
+    </div>
+
+    <div class="an-card">
+      <div class="an-card-header">
+        <h2 class="an-card-title"><i class="bi bi-person-check"></i> Operator Review (UI Preview)</h2>
+      </div>
+      <div class="an-card-body">
+        <p class="small text-secondary mb-3">
+          Approval persistence requires M4 backend API endpoints. Actions below update <strong>local UI preview state only</strong>.
+        </p>
+        <div class="d-grid gap-2">
+          <button type="button" class="btn btn-success btn-sm" id="approvePlanBtn">
+            <i class="bi bi-check2-circle me-1"></i>Mark Reviewed (Preview)
+          </button>
+          <button type="button" class="btn btn-outline-danger btn-sm" id="rejectPlanBtn">
+            <i class="bi bi-x-circle me-1"></i>Flag for Revision (Preview)
+          </button>
+        </div>
+        <div class="small mt-2 text-muted" id="planReviewNote">Status: pending review</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/recovery.js') }}"></script>
+{% endblock %}
