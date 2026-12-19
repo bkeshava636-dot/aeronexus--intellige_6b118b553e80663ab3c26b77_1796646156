@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import kpi_card, source_banner %}
+
+{% block title %}Baggage{% endblock %}
+{% block page_heading %}Baggage Operations &amp; Transfers{% endblock %}
+{% block page_subheading %}Track checked &amp; transfer luggage risk, carousel routing &amp; hold actions{% endblock %}
+
+{% block content %}
+{{ source_banner('bag-source-banner', 'Showing mock baggage scan records conforming to docs/API_CONTRACTS.md.') }}
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">{{ kpi_card('bag-total', 'Tracked Bags', 'bi-luggage', '#eff6ff', '#1d4ed8') }}</div>
+  <div class="col-6 col-lg-3">{{ kpi_card('bag-atrisk', 'At Risk', 'bi-exclamation-circle', '#fef2f2', '#dc2626') }}</div>
+  <div class="col-6 col-lg-3">{{ kpi_card('bag-rerouted', 'Rerouted / Hold', 'bi-shuffle', '#fffbeb', '#d97706') }}</div>
+  <div class="col-6 col-lg-3">{{ kpi_card('bag-loaded', 'Loaded / Sorted', 'bi-check2-all', '#ecfdf5', '#059669') }}</div>
+</div>
+
+<div class="an-card">
+  <div class="an-card-header flex-wrap">
+    <h2 class="an-card-title"><i class="bi bi-table"></i> Baggage Tag Tracker</h2>
+    <span class="small text-muted" id="bagResultCount">0 bags</span>
+  </div>
+  <div class="an-filter-bar">
+    <input type="search" class="form-control form-control-sm" id="bagSearch" placeholder="Search bag tag, PNR, flight, carousel…" style="max-width: 260px;">
+    <select class="form-select form-select-sm" id="bagStatusFilter" style="width: auto;">
+      <option value="">All Statuses</option>
+      <option value="at_risk">At Risk</option>
+      <option value="hold">Hold</option>
+      <option value="rerouted">Rerouted</option>
+      <option value="delayed">Delayed</option>
+      <option value="sorted">Sorted</option>
+      <option value="loaded">Loaded</option>
+      <option value="checked_in">Checked In</option>
+    </select>
+    <select class="form-select form-select-sm" id="bagTypeFilter" style="width: auto;">
+      <option value="">All Types</option>
+      <option value="transfer">Transfer</option>
+      <option value="priority">Priority</option>
+      <option value="standard">Standard</option>
+      <option value="fragile">Fragile</option>
+    </select>
+    <button type="button" class="btn btn-sm btn-outline-secondary ms-auto" id="bagClearFilters">Clear</button>
+  </div>
+  <div class="an-table-wrap">
+    <table class="an-table">
+      <thead>
+        <tr>
+          <th>Bag Tag</th>
+          <th>PNR</th>
+          <th>Flight</th>
+          <th>Type</th>
+          <th>Weight</th>
+          <th>Status</th>
+          <th>Belt / Carousel</th>
+          <th>Transfer Flight</th>
+          <th>Last Scan (IST)</th>
+          <th>Source</th>
+        </tr>
+      </thead>
+      <tbody id="bagTableBody">
+        <tr><td colspan="10" class="text-center text-muted py-4">Loading baggage records…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/baggage.js') }}"></script>
+{% endblock %}

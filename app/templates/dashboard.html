@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import kpi_card, source_banner %}
+
+{% block title %}Command Centre Dashboard{% endblock %}
+{% block page_heading %}Operations Command Centre{% endblock %}
+{% block page_subheading %}Centralised monitoring for HYD, BOM &amp; VTZ disruptions, recovery &amp; multi-agent orchestration{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous">
+{% endblock %}
+
+{% block content %}
+{{ source_banner('dashboard-source-banner', 'Displaying synthetic mock operational fixtures until M4 backend APIs are connected.') }}
+
+<!-- Primary KPI Row -->
+<div class="row g-3 mb-3">
+  <div class="col-6 col-xl-3">
+    {{ kpi_card('kpi-flights', 'Active Flights', 'bi-airplane-engines', '#eff6ff', '#1d4ed8') }}
+  </div>
+  <div class="col-6 col-xl-3">
+    {{ kpi_card('kpi-disruptions', 'Active Disruptions', 'bi-exclamation-triangle', '#fef2f2', '#dc2626') }}
+  </div>
+  <div class="col-6 col-xl-3">
+    {{ kpi_card('kpi-passengers', 'Passengers Impacted', 'bi-people', '#fffbeb', '#d97706') }}
+  </div>
+  <div class="col-6 col-xl-3">
+    {{ kpi_card('kpi-recovery', 'Recovery Progress', 'bi-shield-check', '#ecfdf5', '#059669') }}
+  </div>
+</div>
+
+<!-- Operational Status Strip -->
+<div class="an-card mb-4">
+  <div class="an-card-body py-2 px-3">
+    <div class="row g-2 align-items-center small">
+      <div class="col-sm-6 col-lg-3 d-flex align-items-center gap-2">
+        <span class="text-muted fw-semibold">Status:</span>
+        <span class="an-badge an-badge-warning" id="opsOverallStatus">Elevated</span>
+      </div>
+      <div class="col-sm-6 col-lg-3 d-flex align-items-center gap-2">
+        <i class="bi bi-cloud-lightning-rain text-primary"></i>
+        <span class="text-truncate" id="opsWeatherText">Loading weather summary…</span>
+      </div>
+      <div class="col-sm-6 col-lg-3 d-flex align-items-center gap-2">
+        <i class="bi bi-signpost-split text-primary"></i>
+        <span id="opsRunwayText">Runways: —</span>
+      </div>
+      <div class="col-sm-6 col-lg-3 d-flex align-items-center gap-2 justify-content-lg-end">
+        <i class="bi bi-door-open text-primary"></i>
+        <span id="opsGatesText">Gates available: —</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Main Row: Flight Map + Active Alerts -->
+<div class="row g-3 mb-4" id="map-section">
+  <div class="col-lg-8">
+    <div class="an-card h-100 d-flex flex-column">
+      <div class="an-card-header flex-wrap">
+        <h2 class="an-card-title">
+          <i class="bi bi-map"></i> Live / Mock Flight &amp; Hub Map
+          <span class="an-source-pill an-source-mock ms-1" id="mapSourceBadge" style="font-size:10px; padding:2px 7px;">MOCK</span>
+        </h2>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <div class="btn-group btn-group-sm" role="group" aria-label="Map flight filter">
+            <button type="button" class="btn btn-outline-secondary active" data-map-filter="all">All</button>
+            <button type="button" class="btn btn-outline-warning" data-map-filter="delayed">Delayed</button>
+            <button type="button" class="btn btn-outline-danger" data-map-filter="cancelled">Cancelled</button>
+          </div>
+          <a href="/flights" class="btn btn-sm btn-outline-primary">Full Table</a>
+        </div>
+      </div>
+      <div id="dashboardFlightMap" class="an-map-container flex-grow-1"></div>
+      <div class="an-map-legend">
+        <span class="an-legend-item"><span class="an-legend-dot" style="background:#059669;"></span>On Time / Departed</span>
+        <span class="an-legend-item"><span class="an-legend-dot" style="background:#2563eb;"></span>Boarding / Scheduled</span>
+        <span class="an-legend-item"><span class="an-legend-dot" style="background:#d97706;"></span>Delayed</span>
+        <span class="an-legend-item"><span class="an-legend-dot" style="background:#dc2626;"></span>Critical / Cancelled</span>
+        <span class="an-legend-item"><span class="an-legend-dot" style="background:#0b1b34;"></span>Airport Hub (HYD/BOM/VTZ)</span>
+        <span class="ms-auto text-muted small" id="mapDataNote">Mock telemetry positions (OpenSky pending M3)</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="an-card h-100 d-flex flex-column">
+      <div class="an-card-header">
+        <h2 class="an-card-title"><i class="bi bi-bell"></i> Active Disruption Alerts</h2>
+        <a href="/simulation" class="btn btn-sm btn-primary"><i class="bi bi-lightning-charge me-1"></i>Simulate</a>
+      </div>
+      <div id="dashboardAlertsList" class="flex-grow-1" style="overflow-y:auto; max-height: 410px;">
+        <div class="an-empty-state"><i class="bi bi-hourglass-split"></i>Loading alerts…</div>
+      </div>
+      <div class="p-2 px-3 bg-light border-top d-flex justify-content-between align-items-center small">
+        <span class="text-muted">Avg delay: <strong id="opsAvgDelay">—</strong> min</span>
+        <a href="/recovery" class="fw-semibold">Open Recovery Plan <i class="bi bi-arrow-right"></i></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-8">
+    <div class="an-card h-100">
+      <div class="an-card-header">
+        <h2 class="an-card-title"><i class="bi bi-bar-chart-steps"></i> Hourly Flight Performance</h2>
+        <span class="small text-muted">IST operating window</span>
+      </div>
+      <div class="an-card-body">
+        <div class="an-chart-wrap" id="hourlyChartContainer">
+          <canvas id="hourlyPerformanceChart" aria-label="Hourly Flight Performance chart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="an-card h-100">
+      <div class="an-card-header">
+        <h2 class="an-card-title"><i class="bi bi-pie-chart"></i> Disruption Severity</h2>
+        <span class="small text-muted">Active events</span>
+      </div>
+      <div class="an-card-body d-flex flex-column justify-content-center">
+        <div class="an-chart-wrap" id="severityChartContainer">
+          <canvas id="severityBreakdownChart" aria-label="Disruption Severity breakdown chart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Six-Agent Pipeline Snapshot -->
+<div class="an-card mb-4">
+  <div class="an-card-header flex-wrap">
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <h2 class="an-card-title"><i class="bi bi-diagram-3"></i> Six-Agent LangGraph Pipeline</h2>
+      <span class="an-badge an-badge-warning" id="dashPipelineSource">MOCK</span>
+      <span class="an-badge an-badge-info" id="dashPipelineStatus">Pending</span>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <a href="/pipeline" class="btn btn-sm btn-outline-primary">Inspect Pipeline</a>
+    </div>
+  </div>
+  <div class="an-card-body">
+    <div class="an-pipeline-track" id="dashPipelineTrack">
+      <div class="an-empty-state w-100 py-3">Loading six-agent status snapshot…</div>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Row: Recovery Snapshot + Watchlist -->
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="an-card h-100">
+      <div class="an-card-header">
+        <h2 class="an-card-title"><i class="bi bi-shield-check"></i> Recovery Plan Snapshot</h2>
+        <a href="/recovery" class="btn btn-sm btn-outline-primary">Full Plan</a>
+      </div>
+      <div class="an-card-body" id="dashRecoverySnapshot">
+        <div class="an-empty-state py-3">Loading recovery plan summary…</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="an-card h-100">
+      <div class="an-card-header">
+        <h2 class="an-card-title"><i class="bi bi-clock-history"></i> Priority Flight Watchlist</h2>
+        <a href="/flights" class="btn btn-sm btn-outline-secondary">All Flights</a>
+      </div>
+      <div class="an-table-wrap">
+        <table class="an-table">
+          <thead>
+            <tr>
+              <th>Flight</th>
+              <th>Route</th>
+              <th>Status</th>
+              <th>Delay</th>
+              <th>Gate</th>
+              <th>Pax</th>
+              <th>Source</th>
+            </tr>
+          </thead>
+          <tbody id="dashWatchlistBody">
+            <tr><td colspan="7" class="text-center text-muted py-4">Loading flights…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous"></script>
+<script src="{{ url_for('static', filename='js/pages/dashboard.js') }}"></script>
+{% endblock %}

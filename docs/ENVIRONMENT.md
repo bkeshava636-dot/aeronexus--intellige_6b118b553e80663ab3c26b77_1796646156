@@ -44,3 +44,40 @@ Copy `.env.example` to `.env` in the repository root and fill in your local cred
 ```
 
 Without credentials in `.env`, all providers run safely in `mock` mode.
+
+---
+
+## Development Environment Setup (M2 — Task 1.3.3)
+
+### Windows (PowerShell)
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+Copy-Item .env.example .env
+```
+
+### macOS / Linux (Bash/Zsh)
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+cp .env.example .env
+```
+
+### Run M2 Local UI Preview (Mock Mode Only)
+> `scripts/m2_preview.py` is a temporary **M2 frontend preview harness** serving Jinja2 templates and `app/static/mock/*.json` fixtures. It is **NOT** M4's production Flask backend.
+
+```powershell
+python scripts/m2_preview.py
+```
+Then open `http://127.0.0.1:5000`.
+
+### Run M2 Template & Contract Validation Tests
+```powershell
+python -m pytest tests/unit/test_m2_templates.py -v
+# or standalone without pytest:
+python tests/unit/test_m2_templates.py
+```

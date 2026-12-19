@@ -1,0 +1,175 @@
+{
+  "airport_code": "ALL",
+  "data_source": "mock",
+  "updated_at_utc": "2026-12-19T10:30:00Z",
+  "airports": [
+    { "code": "HYD", "name": "Hyderabad (RGIA)", "lat": 17.2403, "lng": 78.4294 },
+    { "code": "BOM", "name": "Mumbai (CSMIA)", "lat": 19.0896, "lng": 72.8656 },
+    { "code": "VTZ", "name": "Visakhapatnam (VTZ)", "lat": 17.7212, "lng": 83.2245 }
+  ],
+  "items": [
+    {
+      "flight_id": "AI202", "airline": "Air India", "airport_code": "HYD", "origin": "HYD", "destination": "BOM",
+      "status": "delayed", "delay_minutes": 95, "severity": "critical",
+      "reason": "Weather disruption — convective cells NE approach",
+      "gate": "A12", "terminal": "T1", "aircraft_type": "A320neo", "icao24": "800abc",
+      "scheduled_departure_utc": "2026-12-19T10:45:00Z", "estimated_departure_utc": "2026-12-19T12:20:00Z",
+      "scheduled_arrival_utc": "2026-12-19T12:15:00Z",
+      "passenger_count": 174, "connecting_passengers": 42,
+      "lat": 17.92, "lng": 76.40, "heading": 290, "altitude_ft": 31000, "data_source": "mock"
+    },
+    {
+      "flight_id": "6E418", "airline": "IndiGo", "airport_code": "HYD", "origin": "HYD", "destination": "VTZ",
+      "status": "on_time", "delay_minutes": 0, "severity": "none", "reason": "Operating on schedule",
+      "gate": "B04", "terminal": "T1", "aircraft_type": "A321neo", "icao24": "800def",
+      "scheduled_departure_utc": "2026-12-19T11:10:00Z", "estimated_departure_utc": "2026-12-19T11:10:00Z",
+      "scheduled_arrival_utc": "2026-12-19T12:20:00Z",
+      "passenger_count": 196, "connecting_passengers": 18,
+      "lat": 17.48, "lng": 80.35, "heading": 82, "altitude_ft": 29000, "data_source": "mock"
+    },
+    {
+      "flight_id": "UK876", "airline": "Vistara", "airport_code": "HYD", "origin": "HYD", "destination": "BOM",
+      "status": "delayed", "delay_minutes": 40, "severity": "medium", "reason": "Late inbound crew turnaround",
+      "gate": "A08", "terminal": "T1", "aircraft_type": "A320neo", "icao24": "800ghi",
+      "scheduled_departure_utc": "2026-12-19T11:30:00Z", "estimated_departure_utc": "2026-12-19T12:10:00Z",
+      "scheduled_arrival_utc": "2026-12-19T13:00:00Z",
+      "passenger_count": 152, "connecting_passengers": 19,
+      "lat": 17.26, "lng": 78.38, "heading": 288, "altitude_ft": 0, "data_source": "mock"
+    },
+    {
+      "flight_id": "SG408", "airline": "SpiceJet", "airport_code": "HYD", "origin": "HYD", "destination": "VTZ",
+      "status": "cancelled", "delay_minutes": 0, "severity": "high", "reason": "Technical inspection — hydraulic sensor",
+      "gate": "B09", "terminal": "T1", "aircraft_type": "B737-800", "icao24": "800jkl",
+      "scheduled_departure_utc": "2026-12-19T10:20:00Z", "estimated_departure_utc": null,
+      "scheduled_arrival_utc": "2026-12-19T11:35:00Z",
+      "passenger_count": 156, "connecting_passengers": 7,
+      "lat": 17.22, "lng": 78.44, "heading": 90, "altitude_ft": 0, "data_source": "mock"
+    },
+    {
+      "flight_id": "QP1104", "airline": "Akasa Air", "airport_code": "HYD", "origin": "HYD", "destination": "BOM",
+      "status": "boarding", "delay_minutes": 0, "severity": "none", "reason": "Boarding at Gate A02",
+      "gate": "A02", "terminal": "T1", "aircraft_type": "B737 MAX 8", "icao24": "800mno",
+      "scheduled_departure_utc": "2026-12-19T11:05:00Z", "estimated_departure_utc": "2026-12-19T11:05:00Z",
+      "scheduled_arrival_utc": "2026-12-19T12:35:00Z",
+      "passenger_count": 168, "connecting_passengers": 12,
+      "lat": 17.24, "lng": 78.41, "heading": 270, "altitude_ft": 0, "data_source": "mock"
+    },
+    {
+      "flight_id": "AI541", "airline": "Air India", "airport_code": "HYD", "origin": "HYD", "destination": "DEL",
+      "status": "departed", "delay_minutes": 8, "severity": "low", "reason": "ATC clearance spacing",
+      "gate": "A14", "terminal": "T1", "aircraft_type": "A321", "icao24": "800pqr",
+      "scheduled_departure_utc": "2026-12-19T09:50:00Z", "estimated_departure_utc": "2026-12-19T09:58:00Z",
+      "scheduled_arrival_utc": "2026-12-19T12:15:00Z",
+      "passenger_count": 182, "connecting_passengers": 26,
+      "lat": 19.15, "lng": 78.10, "heading": 355, "altitude_ft": 34000, "data_source": "mock"
+    },
+    {
+      "flight_id": "6E291", "airline": "IndiGo", "airport_code": "HYD", "origin": "HYD", "destination": "BLR",
+      "status": "on_time", "delay_minutes": 0, "severity": "none", "reason": "Operating on schedule",
+      "gate": "B06", "terminal": "T1", "aircraft_type": "A320neo", "icao24": "800stu",
+      "scheduled_departure_utc": "2026-12-19T12:00:00Z", "estimated_departure_utc": "2026-12-19T12:00:00Z",
+      "scheduled_arrival_utc": "2026-12-19T13:10:00Z",
+      "passenger_count": 171, "connecting_passengers": 14,
+      "lat": 15.80, "lng": 78.05, "heading": 195, "altitude_ft": 26000, "data_source": "mock"
+    },
+    {
+      "flight_id": "6E512", "airline": "IndiGo", "airport_code": "BOM", "origin": "BOM", "destination": "HYD",
+      "status": "delayed", "delay_minutes": 65, "severity": "high", "reason": "Low visibility slot restriction + FDTL buffer",
+      "gate": "C14", "terminal": "T2", "aircraft_type": "A320neo", "icao24": "801aaa",
+      "scheduled_departure_utc": "2026-12-19T10:30:00Z", "estimated_departure_utc": "2026-12-19T11:35:00Z",
+      "scheduled_arrival_utc": "2026-12-19T12:00:00Z",
+      "passenger_count": 178, "connecting_passengers": 31,
+      "lat": 18.65, "lng": 74.12, "heading": 112, "altitude_ft": 27000, "data_source": "mock"
+    },
+    {
+      "flight_id": "UK944", "airline": "Vistara", "airport_code": "BOM", "origin": "BOM", "destination": "DEL",
+      "status": "cancelled", "delay_minutes": 0, "severity": "critical", "reason": "Runway capacity reduction — low RVR haze",
+      "gate": "D02", "terminal": "T2", "aircraft_type": "A321neo", "icao24": "801bbb",
+      "scheduled_departure_utc": "2026-12-19T11:00:00Z", "estimated_departure_utc": null,
+      "scheduled_arrival_utc": "2026-12-19T13:15:00Z",
+      "passenger_count": 168, "connecting_passengers": 28,
+      "lat": 19.09, "lng": 72.89, "heading": 0, "altitude_ft": 0, "data_source": "mock"
+    },
+    {
+      "flight_id": "AI629", "airline": "Air India", "airport_code": "BOM", "origin": "BOM", "destination": "VTZ",
+      "status": "delayed", "delay_minutes": 50, "severity": "medium", "reason": "Inbound aircraft weather diversion recovery",
+      "gate": "C08", "terminal": "T2", "aircraft_type": "A320", "icao24": "801ccc",
+      "scheduled_departure_utc": "2026-12-19T11:45:00Z", "estimated_departure_utc": "2026-12-19T12:35:00Z",
+      "scheduled_arrival_utc": "2026-12-19T13:55:00Z",
+      "passenger_count": 164, "connecting_passengers": 21,
+      "lat": 18.42, "lng": 77.65, "heading": 102, "altitude_ft": 33000, "data_source": "mock"
+    },
+    {
+      "flight_id": "QP1320", "airline": "Akasa Air", "airport_code": "BOM", "origin": "BOM", "destination": "HYD",
+      "status": "on_time", "delay_minutes": 0, "severity": "none", "reason": "Operating on schedule",
+      "gate": "C03", "terminal": "T2", "aircraft_type": "B737 MAX 8", "icao24": "801ddd",
+      "scheduled_departure_utc": "2026-12-19T11:55:00Z", "estimated_departure_utc": "2026-12-19T11:55:00Z",
+      "scheduled_arrival_utc": "2026-12-19T13:20:00Z",
+      "passenger_count": 159, "connecting_passengers": 9,
+      "lat": 18.98, "lng": 73.15, "heading": 115, "altitude_ft": 18500, "data_source": "mock"
+    },
+    {
+      "flight_id": "6E104", "airline": "IndiGo", "airport_code": "BOM", "origin": "BOM", "destination": "MAA",
+      "status": "departed", "delay_minutes": 0, "severity": "none", "reason": "Departed on time",
+      "gate": "D07", "terminal": "T2", "aircraft_type": "A320neo", "icao24": "801eee",
+      "scheduled_departure_utc": "2026-12-19T09:40:00Z", "estimated_departure_utc": "2026-12-19T09:40:00Z",
+      "scheduled_arrival_utc": "2026-12-19T11:40:00Z",
+      "passenger_count": 180, "connecting_passengers": 16,
+      "lat": 16.50, "lng": 76.20, "heading": 135, "altitude_ft": 35000, "data_source": "mock"
+    },
+    {
+      "flight_id": "AI864", "airline": "Air India", "airport_code": "BOM", "origin": "BOM", "destination": "BLR",
+      "status": "boarding", "delay_minutes": 0, "severity": "none", "reason": "Boarding in progress",
+      "gate": "C11", "terminal": "T2", "aircraft_type": "A321", "icao24": "801fff",
+      "scheduled_departure_utc": "2026-12-19T11:15:00Z", "estimated_departure_utc": "2026-12-19T11:15:00Z",
+      "scheduled_arrival_utc": "2026-12-19T12:55:00Z",
+      "passenger_count": 191, "connecting_passengers": 20,
+      "lat": 19.07, "lng": 72.85, "heading": 140, "altitude_ft": 0, "data_source": "mock"
+    },
+    {
+      "flight_id": "SG155", "airline": "SpiceJet", "airport_code": "BOM", "origin": "BOM", "destination": "HYD",
+      "status": "scheduled", "delay_minutes": 0, "severity": "none", "reason": "Scheduled",
+      "gate": "D05", "terminal": "T1", "aircraft_type": "B737", "icao24": "801ggg",
+      "scheduled_departure_utc": "2026-12-19T13:10:00Z", "estimated_departure_utc": "2026-12-19T13:10:00Z",
+      "scheduled_arrival_utc": "2026-12-19T14:35:00Z",
+      "passenger_count": 144, "connecting_passengers": 6,
+      "lat": 19.10, "lng": 72.84, "heading": 115, "altitude_ft": 0, "data_source": "mock"
+    },
+    {
+      "flight_id": "6E719", "airline": "IndiGo", "airport_code": "VTZ", "origin": "VTZ", "destination": "HYD",
+      "status": "delayed", "delay_minutes": 35, "severity": "medium", "reason": "Inbound aircraft turnaround delay",
+      "gate": "G02", "terminal": "T1", "aircraft_type": "A320neo", "icao24": "802aaa",
+      "scheduled_departure_utc": "2026-12-19T11:20:00Z", "estimated_departure_utc": "2026-12-19T11:55:00Z",
+      "scheduled_arrival_utc": "2026-12-19T12:35:00Z",
+      "passenger_count": 134, "connecting_passengers": 16,
+      "lat": 17.55, "lng": 81.80, "heading": 258, "altitude_ft": 24000, "data_source": "mock"
+    },
+    {
+      "flight_id": "AI452", "airline": "Air India", "airport_code": "VTZ", "origin": "VTZ", "destination": "BOM",
+      "status": "on_time", "delay_minutes": 0, "severity": "none", "reason": "Operating on schedule",
+      "gate": "G04", "terminal": "T1", "aircraft_type": "A320", "icao24": "802bbb",
+      "scheduled_departure_utc": "2026-12-19T12:05:00Z", "estimated_departure_utc": "2026-12-19T12:05:00Z",
+      "scheduled_arrival_utc": "2026-12-19T14:20:00Z",
+      "passenger_count": 148, "connecting_passengers": 11,
+      "lat": 18.10, "lng": 80.10, "heading": 278, "altitude_ft": 32000, "data_source": "mock"
+    },
+    {
+      "flight_id": "QP1408", "airline": "Akasa Air", "airport_code": "VTZ", "origin": "VTZ", "destination": "BLR",
+      "status": "departed", "delay_minutes": 0, "severity": "none", "reason": "Departed on time",
+      "gate": "G01", "terminal": "T1", "aircraft_type": "B737 MAX 8", "icao24": "802ccc",
+      "scheduled_departure_utc": "2026-12-19T09:30:00Z", "estimated_departure_utc": "2026-12-19T09:30:00Z",
+      "scheduled_arrival_utc": "2026-12-19T11:10:00Z",
+      "passenger_count": 152, "connecting_passengers": 8,
+      "lat": 15.60, "lng": 80.40, "heading": 230, "altitude_ft": 30000, "data_source": "mock"
+    },
+    {
+      "flight_id": "6E908", "airline": "IndiGo", "airport_code": "VTZ", "origin": "VTZ", "destination": "DEL",
+      "status": "scheduled", "delay_minutes": 0, "severity": "none", "reason": "Scheduled",
+      "gate": "G05", "terminal": "T1", "aircraft_type": "A321neo", "icao24": "802ddd",
+      "scheduled_departure_utc": "2026-12-19T13:30:00Z", "estimated_departure_utc": "2026-12-19T13:30:00Z",
+      "scheduled_arrival_utc": "2026-12-19T16:05:00Z",
+      "passenger_count": 188, "connecting_passengers": 14,
+      "lat": 17.73, "lng": 83.23, "heading": 335, "altitude_ft": 0, "data_source": "mock"
+    }
+  ]
+}

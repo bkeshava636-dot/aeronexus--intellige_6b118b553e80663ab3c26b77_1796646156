@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import source_banner %}
+
+{% block title %}Six-Agent Pipeline{% endblock %}
+{% block page_heading %}Six-Agent LangGraph Pipeline{% endblock %}
+{% block page_subheading %}Visualising sequential execution &amp; canonical AgentState (visualisation only — agents owned by M5){% endblock %}
+
+{% block content %}
+{{ source_banner('pipeline-source-banner', 'Visualising mock AgentState contract payloads. LangGraph execution nodes are implemented by M5.') }}
+
+<!-- Controls Bar -->
+<div class="an-card mb-3">
+  <div class="an-card-body d-flex flex-wrap align-items-center justify-content-between gap-3 py-3">
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      <div>
+        <div class="small text-muted">Request ID</div>
+        <div class="fw-bold font-mono small" id="pipelineRequestId">—</div>
+      </div>
+      <div class="vr d-none d-sm-block"></div>
+      <div>
+        <div class="small text-muted">Flight / Disruption</div>
+        <div class="fw-semibold small" id="pipelineFlightMeta">—</div>
+      </div>
+      <div class="vr d-none d-sm-block"></div>
+      <div>
+        <div class="small text-muted">Overall Status</div>
+        <span class="an-badge an-badge-neutral" id="pipelineOverallBadge">pending</span>
+      </div>
+      <div class="vr d-none d-sm-block"></div>
+      <div>
+        <div class="small text-muted">Total Duration</div>
+        <div class="fw-semibold small tabular-nums" id="pipelineTotalDuration">—</div>
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <select class="form-select form-select-sm" id="pipelineScenarioSelect" style="width: auto;" aria-label="Select mock pipeline scenario">
+        <option value="completed">Scenario: Completed Run</option>
+        <option value="fallback">Scenario: Groq Fallback Warning</option>
+        <option value="failed">Scenario: Resolution Failed</option>
+        <option value="running">Scenario: Mid-Run Snapshot</option>
+      </select>
+      <button type="button" class="btn btn-sm btn-primary" id="replayPipelineBtn">
+        <i class="bi bi-play-circle me-1"></i>Mock Replay
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Sequential 6-Agent Flow Diagram -->
+<div class="an-card mb-4">
+  <div class="an-card-header flex-wrap">
+    <h2 class="an-card-title"><i class="bi bi-diagram-3"></i> Execution Flow (Sequential Graph)</h2>
+    <div class="d-flex flex-wrap gap-2 small">
+      <span class="an-badge an-badge-neutral">Pending</span>
+      <span class="an-badge an-badge-info">Running</span>
+      <span class="an-badge an-badge-success">Completed</span>
+      <span class="an-badge an-badge-danger">Failed</span>
+    </div>
+  </div>
+  <div class="an-card-body">
+    <div class="an-pipeline-track" id="pipelineMainTrack">
+      <div class="an-empty-state w-100 py-4">Loading pipeline state…</div>
+    </div>
+    <div class="small text-muted mt-2">
+      <i class="bi bi-info-circle me-1"></i>
+      Click any agent card to inspect its deterministic findings (Agents 1–5) or Groq LLM recovery output (Agent 6).
+      Schema reference: <code>docs/AGENT_STATE.md</code>.
+    </div>
+  </div>
+</div>
+
+<!-- Inspector + Errors -->
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="an-card h-100">
+      <div class="an-card-header">
+        <h2 class="an-card-title" id="inspectorTitle"><i class="bi bi-search"></i> Agent Inspector</h2>
+        <span class="an-badge an-badge-info" id="inspectorModeBadge">—</span>
+      </div>
+      <div class="an-card-body" id="inspectorBody">
+        <div class="an-empty-state py-4">Select an agent node above to inspect its output and execution metadata.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="an-card mb-3">
+      <div class="an-card-header">
+        <h2 class="an-card-title"><i class="bi bi-exclamation-octagon"></i> Errors &amp; Warnings</h2>
+        <span class="an-badge an-badge-neutral" id="pipelineErrorCount">0</span>
+      </div>
+      <div class="an-card-body p-0" id="pipelineErrorsBody">
+        <div class="an-empty-state py-4">No execution errors recorded.</div>
+      </div>
+    </div>
+
+    <div class="an-card">
+      <div class="an-card-header">
+        <h2 class="an-card-title"><i class="bi bi-braces"></i> Raw Canonical State (Preview)</h2>
+        <button class="btn btn-sm btn-outline-secondary" type="button" id="toggleRawStateBtn">Toggle JSON</button>
+      </div>
+      <div class="an-card-body d-none" id="rawStateWrap">
+        <pre class="an-json-viewer" id="rawStateJson"></pre>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/pipeline.js') }}"></script>
+{% endblock %}
