@@ -1,0 +1,14 @@
+﻿httpx>=0.27.0
+python-dotenv>=1.0.1
+pytest>=8.0.0
+
+# Core Flask & Templating (M2 / M4)
+Flask>=3.0,<4.0
+Jinja2>=3.1,<4.0
+
+# Operational Database ORM (M3)
+SQLAlchemy>=2.0,<3.0
+
+# Six-Agent Orchestration & QR Code Generation (M5)
+langgraph>=0.2.0
+qrcode>=7.4.0
