@@ -101,23 +101,35 @@
     });
   }
 
+  const dashboardCache = {};
+
   async function getDashboard(airport) {
-    const data = await requestJson("dashboard", { airport: airport || "ALL" });
     const target = airport || "ALL";
-    if (target !== "ALL" && data.by_airport && data.by_airport[target]) {
-      const a = data.by_airport[target];
-      return Object.assign({}, data, {
-        airport_code: target,
-        kpis: Object.assign({}, data.kpis, a),
-        operational_status: Object.assign({}, data.operational_status, {
-          overall: a.overall,
-          weather: a.weather,
-          runway_status: a.runway_status
-        }),
-        alerts: (data.alerts || []).filter(function (al) { return al.airport_code === target; })
-      });
+    const now = Date.now();
+    const cached = dashboardCache[target];
+    if (cached && now - cached.ts < 2000) {
+      return cached.promise;
     }
-    return data;
+    const promise = (async function () {
+      const data = await requestJson("dashboard", { airport: target });
+      if (target !== "ALL" && data.by_airport && data.by_airport[target]) {
+        const a = data.by_airport[target];
+        return Object.assign({}, data, {
+          airport_code: target,
+          kpis: Object.assign({}, data.kpis, a),
+          operational_status: Object.assign({}, data.operational_status, {
+            overall: a.overall,
+            weather: a.weather,
+            runway_status: a.runway_status
+          }),
+          alerts: (data.alerts || []).filter(function (al) { return al.airport_code === target; })
+        });
+      }
+      return data;
+    })();
+    dashboardCache[target] = { ts: now, promise: promise };
+    promise.catch(function () { delete dashboardCache[target]; });
+    return promise;
   }
 
   async function getFlights(airport) {
@@ -195,13 +207,13 @@
         payload.disruption_type === "cancellation" || delay >= 90 ? "critical" :
         delay >= 60 ? "high" : delay >= 30 ? "medium" : "low"
       );
-      window.AeroState.setDataSource("simulated", { endpoint: cfg.endpoints.simulations, note: "Mock adapter (M4 engine pending)" });
+      window.AeroState.setDataSource("simulated", { endpoint: cfg.endpoints.simulations, note: "Simulated fallback preview" });
       return {
         simulation_id: "SIM-MOCK-" + Date.now().toString().slice(-5),
         is_simulation: true,
         persisted_to_live_db: false,
         data_source: "simulated",
-        _adapterNote: "Mock adapter preview — real disruption engine owned by M4 (Task 2.2.3).",
+        _adapterNote: "Simulated fallback preview.",
         flight_id: payload.flight_id,
         airport_code: payload.airport_code,
         disruption_type: payload.disruption_type,

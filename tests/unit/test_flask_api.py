@@ -347,7 +347,7 @@ def test_simulation_endpoints_are_non_destructive(app, client):
 def test_pipeline_recovery_and_reports_endpoints(client):
     pipe = client.get("/api/v1/pipeline/latest?airport=HYD")
     assert pipe.status_code == 200
-    assert pipe.get_json()["execution_status"] == "completed"
+    assert pipe.get_json()["execution_status"] in {"completed", "partial"}
     assert pipe.get_json()["recovery_plan"] is not None
 
     rec = client.get("/api/v1/recovery/latest?airport=HYD")

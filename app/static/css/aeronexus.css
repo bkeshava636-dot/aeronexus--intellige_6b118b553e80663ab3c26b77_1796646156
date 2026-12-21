@@ -345,6 +345,16 @@ a:hover {
   border: none;
   background: transparent;
   font-size: 13px;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+select.form-select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  padding-right: 2.25rem;
+}
   font-weight: 600;
   color: var(--an-text);
   padding: 2px 4px;
