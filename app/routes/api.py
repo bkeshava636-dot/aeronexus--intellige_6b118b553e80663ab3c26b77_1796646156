@@ -26,6 +26,7 @@ from app.models import (
     format_utc_iso,
     utc_now,
 )
+from app.services.agents import initialise_agent_state, run_agent_pipeline
 from app.services.auth import login_required
 from app.services.disruption import (
     SimulationValidationError,
@@ -35,6 +36,7 @@ from app.services.disruption import (
     reset_simulations,
     simulate_disruption,
 )
+from app.services.messaging import WhatsAppNotificationService, generate_passenger_links
 from app.services.providers import ProviderError, mask_secret
 from app.services.telemetry import sync_flight_telemetry
 
@@ -975,17 +977,198 @@ def reset_simulation_state():
 
 
 # ---------------------------------------------------------------------------
-# Six-Agent Pipeline & Recovery Endpoints (M5 Pending)
+# Six-Agent Pipeline, Recovery & Passenger Messaging Endpoints (M5 Integration)
 # ---------------------------------------------------------------------------
+
+
+def _pipeline_store() -> dict[str, dict[str, Any]]:
+    return current_app.extensions.setdefault("pipeline_runs", {"by_id": {}, "latest": {}})
+
+
+def _build_pipeline_state_from_db(
+    session,
+    *,
+    airport_code: str,
+    flight_id: str | None = None,
+    is_simulation: bool = False,
+) -> dict[str, Any]:
+    flight_query = session.query(Flight).filter(Flight.airport_code == airport_code)
+    if flight_id:
+        flight_obj = flight_query.filter(Flight.flight_id == flight_id.strip().upper()).one_or_none()
+    else:
+        flight_obj = (
+            flight_query.order_by(Flight.delay_minutes.desc(), Flight.scheduled_departure_utc.asc()).first()
+        )
+    if flight_obj is None:
+        raise ValueError(f"No flight found for airport {airport_code!r}.")
+
+    disruption_obj = (
+        session.query(Disruption)
+        .filter(Disruption.flight_id == flight_obj.flight_id, Disruption.is_simulation.is_(is_simulation))
+        .order_by(Disruption.detected_at_utc.desc())
+        .first()
+    )
+
+    passengers = [
+        b.passenger.to_dict() if b.passenger else {"pnr": b.pnr, "booking_status": b.status}
+        for b in session.query(Booking).filter(Booking.flight_id == flight_obj.flight_id).all()
+    ]
+    gates = [
+        g.to_dict()
+        for g in session.query(Gate).filter(Gate.airport_code == airport_code).all()
+    ]
+    baggage = [
+        bg.to_dict()
+        for bg in session.query(Baggage).filter(Baggage.flight_id == flight_obj.flight_id).all()
+    ]
+    crew = [
+        c.to_dict()
+        for c in session.query(CrewMember).filter(CrewMember.airport_code == airport_code).all()
+    ]
+
+    flight_dict = flight_obj.to_dict()
+    flight_dict.setdefault("flight_id", flight_obj.flight_id)
+    disruption_dict = (
+        disruption_obj.to_dict()
+        if disruption_obj is not None
+        else {
+            "disruption_id": f"DIS-{flight_obj.flight_id}-AUTO",
+            "flight_id": flight_obj.flight_id,
+            "airport_code": airport_code,
+            "disruption_type": "delay" if flight_obj.delay_minutes > 0 else "operational_check",
+            "severity": "high" if flight_obj.delay_minutes >= 60 else ("medium" if flight_obj.delay_minutes >= 30 else "low"),
+            "delay_minutes": flight_obj.delay_minutes,
+            "reason": "Operational pipeline evaluation",
+            "is_simulation": is_simulation,
+            "data_source": "simulated" if is_simulation else (flight_obj.data_source or "mock"),
+        }
+    )
+
+    return initialise_agent_state(
+        airport_code=airport_code,
+        flight=flight_dict,
+        disruption=disruption_dict,
+        airport_context={
+            "airport_code": airport_code,
+            "passengers": passengers,
+            "gates": gates,
+            "baggage": baggage,
+            "crew": crew,
+        },
+    )
+
+
+@api_bp.post("/pipeline/run")
+@login_required
+def pipeline_run():
+    payload = request.get_json(silent=True) or {}
+    airport_code = str(payload.get("airport_code") or "HYD").strip().upper()
+    if airport_code not in SUPPORTED_AIRPORTS:
+        return _error(
+            "VALIDATION_ERROR",
+            f"Unsupported airport_code {airport_code!r}. Expected HYD, BOM, or VTZ.",
+            400,
+            field="airport_code",
+        )
+
+    flight_id = payload.get("flight_id")
+    is_simulation = bool(payload.get("is_simulation", False))
+    session = get_db_session()
+    try:
+        initial_state = _build_pipeline_state_from_db(
+            session,
+            airport_code=airport_code,
+            flight_id=str(flight_id) if flight_id else None,
+            is_simulation=is_simulation,
+        )
+    except ValueError as exc:
+        return _error("RESOURCE_NOT_FOUND", str(exc), 404, field="flight_id")
+
+    result = dict(run_agent_pipeline(initial_state))
+    store = _pipeline_store()
+    req_id = result["request_id"]
+    store["by_id"][req_id] = result
+    store["latest"][airport_code] = result
+    store["latest"]["ALL"] = result
+    return jsonify(result)
 
 
 @api_bp.get("/pipeline/latest")
 @login_required
 def pipeline_latest():
-    return _error(
-        "SERVICE_UNAVAILABLE",
-        "Six-agent LangGraph pipeline is owned by M5 (Task D3.2) and is not yet integrated.",
-        503,
+    airport_code, err = _parse_airport_param()
+    if err is not None:
+        return err
+
+    store = _pipeline_store()
+    latest = store["latest"].get(airport_code)
+    if latest is None:
+        return _error(
+            "SERVICE_UNAVAILABLE",
+            "No six-agent pipeline run has been executed for the selected airport yet.",
+            503,
+        )
+    return jsonify(latest)
+
+
+@api_bp.get("/pipeline/<request_id>")
+@login_required
+def pipeline_by_id(request_id: str):
+    clean_id = request_id.strip()
+    store = _pipeline_store()
+    found = store["by_id"].get(clean_id)
+    if found is None:
+        return _error(
+            "RESOURCE_NOT_FOUND",
+            f"No pipeline run found for request_id {clean_id!r}.",
+            404,
+            field="request_id",
+        )
+    return jsonify(found)
+
+
+@api_bp.post("/notifications/whatsapp")
+@login_required
+def send_whatsapp_notification():
+    payload = request.get_json(silent=True) or {}
+    to_number = str(payload.get("to_number") or "").strip()
+    pnr = str(payload.get("pnr") or "PNR001").strip().upper()
+    flight_id = str(payload.get("flight_id") or "AI202").strip().upper()
+    airport_code = str(payload.get("airport_code") or "HYD").strip().upper()
+    passenger_name = str(payload.get("passenger_name") or "Passenger").strip()
+    disruption_summary = str(
+        payload.get("disruption_summary") or f"Flight {flight_id} schedule update."
+    ).strip()
+
+    if not to_number:
+        return _error("VALIDATION_ERROR", "to_number is required.", 400, field="to_number")
+
+    links = generate_passenger_links(
+        pnr=pnr,
+        flight_id=flight_id,
+        airport_code=airport_code if airport_code in SUPPORTED_AIRPORTS else None,
+        booking_confirmed=bool(payload.get("booking_confirmed", False)),
+    )
+    service = WhatsAppNotificationService()
+    record = service.send_disruption_update(
+        to_number=to_number,
+        passenger_name=passenger_name,
+        flight_id=flight_id,
+        airport_code=airport_code,
+        disruption_summary=disruption_summary,
+        rebooking_url=links.rebooking_url,
+        qr_checkin_url=links.qr_checkin_url,
+        booking_confirmed=bool(payload.get("booking_confirmed", False)),
+    )
+    return jsonify(
+        {
+            "notification": record,
+            "links": {
+                "qr_checkin_url": links.qr_checkin_url,
+                "rebooking_url": links.rebooking_url,
+                "booking_status": links.booking_status,
+            },
+        }
     )
 
 
