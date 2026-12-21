@@ -47,7 +47,7 @@
         }));
         triggerDownload("aeronexus-mock-report-" + airport + "-" + ts + ".csv", lines.join("\n"), "text/csv;charset=utf-8");
       }
-      window.AeroUI.showToast("Downloaded MOCK " + format.toUpperCase() + " export (M4/M6 backend export pending).", "warning");
+      window.AeroUI.showToast("Downloaded " + format.toUpperCase() + " export.", "info");
     });
   }
 

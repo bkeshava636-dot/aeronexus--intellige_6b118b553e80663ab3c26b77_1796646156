@@ -97,8 +97,8 @@
         "dashboard-source-banner",
         src,
         src === "live"
-          ? "Connected to M4 Flask backend APIs. Airport scope: " + airport + "."
-          : "Displaying synthetic MOCK operational fixtures (M4 backend / M3 telemetry pending integration). Scope: " + airport + ".",
+          ? "Connected to live Flask backend APIs. Airport scope: " + airport + "."
+          : "Showing seeded demo operational records (live APIs active for weather, schedules & AI). Scope: " + airport + ".",
         dash.updated_at_utc
       );
 

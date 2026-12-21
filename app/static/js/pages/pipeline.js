@@ -22,7 +22,7 @@
     if (scenario === "fallback") {
       st.execution_status = "partial";
       st.recovery_plan.fallback_triggered = true;
-      st.recovery_plan.model_used = "FALLBACK_MODEL_ID (configured by M1)";
+      st.recovery_plan.model_used = "qwen/qwen3.8-27b (fallback)";
       st.agent_statuses.resolution_agent.summary = "Fallback triggered after primary timeout (mock)";
       st.errors = [{
         agent: "resolution_agent",
@@ -187,7 +187,7 @@
       window.AeroUI.updateSourceBanner(
         "pipeline-source-banner",
         src,
-        "Visualising " + src.toUpperCase() + " AgentState payload conforming to docs/AGENT_STATE.md. Actual LangGraph nodes belong to M5.",
+        "Visualising " + src.toUpperCase() + " AgentState payload from the six-agent LangGraph pipeline.",
         baseState.updated_at_utc
       );
       renderAll();

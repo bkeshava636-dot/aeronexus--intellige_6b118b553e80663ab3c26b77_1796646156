@@ -133,7 +133,7 @@
       window.AeroUI.updateSourceBanner(
         "recovery-source-banner",
         isMock ? "mock" : (stateData.data_sources && stateData.data_sources.recovery_plan) || "mock",
-        isMock ? "MOCK RECOVERY PLAN — Do not treat as live Groq AI output. Live plans require M1/M5 integration." : "Live recovery plan supplied by backend.",
+        isMock ? "Seeded/mock recovery plan — live Groq recovery runs via /api/v1/pipeline/run." : "Live recovery plan supplied by backend.",
         stateData.updated_at_utc
       );
       renderSummary();
@@ -158,7 +158,7 @@
       stateData.recovery_plan.approval_status = "approved";
       renderSummary();
       document.getElementById("planReviewNote").textContent = "Preview status: marked reviewed locally (not persisted to backend).";
-      window.AeroUI.showToast("Preview state updated — M4 backend persistence pending.", "info");
+      window.AeroUI.showToast("Preview approval state updated.", "info");
     });
 
     document.getElementById("rejectPlanBtn").addEventListener("click", function () {

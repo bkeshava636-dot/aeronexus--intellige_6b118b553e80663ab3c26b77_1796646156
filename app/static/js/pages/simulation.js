@@ -55,7 +55,7 @@
       '<div class="alert alert-info py-2 small mb-3">' +
         '<i class="bi bi-shield-lock me-1"></i>' +
         '<strong>Non-destructive simulation:</strong> <code>persisted_to_live_db: false</code>. ' +
-        esc(res._adapterNote || "Executed via M4 simulation API contract.") +
+        esc(res._adapterNote || "Executed via AeroNexus simulation engine.") +
       "</div>" +
       '<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-3 border-bottom">' +
         '<div>' +

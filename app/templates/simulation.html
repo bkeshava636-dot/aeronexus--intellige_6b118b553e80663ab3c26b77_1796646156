@@ -3,10 +3,10 @@
 
 {% block title %}Disruption Simulation{% endblock %}
 {% block page_heading %}What-If Disruption Simulation{% endblock %}
-{% block page_subheading %}Non-destructive scenario testing calling the agreed M4 simulation contract{% endblock %}
+{% block page_subheading %}Non-destructive scenario testing for airport disruption analysis{% endblock %}
 
 {% block content %}
-{{ source_banner('sim-source-banner', 'Simulations are strictly isolated and NEVER overwrite live operational records. Using mock adapter when M4 backend is unavailable.') }}
+{{ source_banner('sim-source-banner', 'Simulations are strictly isolated and NEVER overwrite live operational records.') }}
 
 <div class="row g-3">
   <!-- Simulation Form -->
@@ -61,7 +61,7 @@
           <div class="mb-3">
             <label for="simSeverity" class="form-label fw-semibold small">Severity Override <span class="text-muted fw-normal">(optional)</span></label>
             <select class="form-select" id="simSeverity" name="severity_override">
-              <option value="">Auto-classify (M4 rule engine)</option>
+              <option value="">Auto-classify (rule engine)</option>
               <option value="low">Low</option>
               <option value="medium">Medium</option>
               <option value="high">High</option>
