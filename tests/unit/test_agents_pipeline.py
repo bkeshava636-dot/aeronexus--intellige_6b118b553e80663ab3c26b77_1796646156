@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 
+from app.config import load_config
 from app.services.agents import (
     PIPELINE_SEQUENCE,
     build_agent_graph,
@@ -15,6 +16,7 @@ from app.services.agents import (
     run_gate_agent,
     run_passenger_agent,
 )
+from app.services.providers.groq_client import GroqClient
 
 
 def _sample_state(**overrides):
@@ -200,7 +202,8 @@ def test_langgraph_registers_all_six_nodes_in_sequence():
 
 def test_full_pipeline_executes_end_to_end_in_mock_mode():
     state = _sample_state()
-    result = run_agent_pipeline(state)
+    mock_groq = GroqClient(load_config({}, load_dotenv_file=False).groq)
+    result = run_agent_pipeline(state, groq_client=mock_groq)
     assert result["execution_status"] == "completed"
     assert result["completed_at_utc"] is not None
     assert result["flight_delay_findings"] is not None
