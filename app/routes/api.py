@@ -34,6 +34,7 @@ from app.services.disruption import (
     reset_simulations,
     simulate_disruption,
 )
+from app.services.telemetry import sync_flight_telemetry
 
 api_bp = Blueprint("api", __name__, url_prefix="/api/v1")
 
@@ -462,6 +463,101 @@ def list_crew():
             "data_source": _aggregate_data_source(items, fallback=current_app.config.get("DATA_MODE", "mock")),
             "updated_at_utc": format_utc_iso(utc_now()),
             "items": items,
+        }
+    )
+
+
+# ---------------------------------------------------------------------------
+# Live / Mock Aircraft Telemetry (Stage C: M3 + M4 Integration)
+# ---------------------------------------------------------------------------
+
+
+@api_bp.get("/telemetry")
+@login_required
+def get_telemetry():
+    airport_code, err = _parse_airport_param()
+    if err is not None:
+        return err
+
+    adapter = current_app.extensions["telemetry_adapter"]
+    if airport_code == "ALL":
+        by_airport = adapter.fetch_all_airports()
+        items: list[dict[str, Any]] = []
+        fallback_used = False
+        sources: list[dict[str, Any]] = []
+        for code in sorted(by_airport):
+            res = by_airport[code]
+            fallback_used = fallback_used or res.fallback_used
+            sources.append({"data_source": res.data_source})
+            items.extend(vec.to_dict() for vec in res.aircraft)
+        return jsonify(
+            {
+                "airport_code": "ALL",
+                "data_source": _aggregate_data_source(sources, fallback="unavailable"),
+                "updated_at_utc": format_utc_iso(utc_now()),
+                "count": len(items),
+                "fallback_used": fallback_used,
+                "auth_status": adapter.auth_status,
+                "items": items,
+            }
+        )
+
+    result = adapter.fetch_airport_telemetry(airport_code)
+    payload = result.to_dict()
+    payload["auth_status"] = adapter.auth_status
+    return jsonify(payload)
+
+
+@api_bp.post("/telemetry/sync")
+@login_required
+def sync_telemetry():
+    raw_payload = request.get_json(silent=True)
+    if raw_payload is None:
+        payload: dict[str, Any] = {}
+    elif isinstance(raw_payload, dict):
+        payload = raw_payload
+    else:
+        return _error(
+            "VALIDATION_ERROR",
+            "Request body must be a JSON object.",
+            400,
+        )
+
+    airport_code, err = _parse_airport_param(payload.get("airport_code", "ALL"))
+    if err is not None:
+        return err
+
+    adapter = current_app.extensions["telemetry_adapter"]
+    session = get_db_session()
+
+    results = (
+        adapter.fetch_all_airports()
+        if airport_code == "ALL"
+        else {airport_code: adapter.fetch_airport_telemetry(airport_code)}
+    )
+    updated_total = 0
+    per_airport: dict[str, dict[str, Any]] = {}
+    source_rows: list[dict[str, Any]] = []
+    for code, res in sorted(results.items()):
+        updated = sync_flight_telemetry(session, res)
+        updated_total += updated
+        source_rows.append({"data_source": res.data_source})
+        per_airport[code] = {
+            "updated_flights": updated,
+            "aircraft_seen": len(res.aircraft),
+            "data_source": res.data_source,
+            "fallback_used": res.fallback_used,
+            "error_code": res.error_code,
+        }
+    session.commit()
+
+    return jsonify(
+        {
+            "airport_code": airport_code,
+            "data_source": _aggregate_data_source(source_rows, fallback="unavailable"),
+            "updated_flights": updated_total,
+            "airports": per_airport,
+            "updated_at_utc": format_utc_iso(utc_now()),
         }
     )
 

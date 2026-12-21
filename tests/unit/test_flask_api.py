@@ -369,3 +369,101 @@ def test_pipeline_recovery_and_reports_endpoints(client):
 
     exp_bad = client.get("/api/v1/reports/export?format=xml")
     assert exp_bad.status_code == 400
+
+
+def test_telemetry_endpoints_integrate_m3_adapter(app, client):
+    from datetime import datetime, timezone
+    from app.services.telemetry import AircraftState, TelemetryResult
+
+    # Unconfigured OpenSky delegates to M1 OpenSkyClient mock vectors truthfully.
+    all_res = client.get("/api/v1/telemetry?airport=ALL")
+    assert all_res.status_code == 200
+    all_data = all_res.get_json()
+    assert all_data["data_source"] == "mock"
+    assert all_data["count"] == 3
+    assert all_data["auth_status"]["configured"] is False
+
+    hyd_res = client.get("/api/v1/telemetry?airport=HYD")
+    assert hyd_res.status_code == 200
+    hyd_data = hyd_res.get_json()
+    assert hyd_data["airport_code"] == "HYD"
+    assert hyd_data["items"][0]["icao24"] == "80045a"
+    assert hyd_data["items"][0]["callsign"] == "AIC202"
+
+    bad_res = client.get("/api/v1/telemetry?airport=DEL")
+    assert bad_res.status_code == 400
+    assert bad_res.get_json()["error"]["code"] == "VALIDATION_ERROR"
+
+    bad_body = client.post("/api/v1/telemetry/sync", json=["not", "an", "object"])
+    assert bad_body.status_code == 400
+    assert bad_body.get_json()["error"]["code"] == "VALIDATION_ERROR"
+
+    bad_sync_apt = client.post("/api/v1/telemetry/sync", json={"airport_code": "DEL"})
+    assert bad_sync_apt.status_code == 400
+    assert bad_sync_apt.get_json()["error"]["code"] == "VALIDATION_ERROR"
+
+    # Default M1 mock vectors do not match seeded AI202 (800abc), so no duplicate
+    # or unintended flight row is created or altered.
+    unmatched_sync = client.post("/api/v1/telemetry/sync", json={"airport_code": "HYD"})
+    assert unmatched_sync.status_code == 200
+    unmatched_data = unmatched_sync.get_json()
+    assert unmatched_data["data_source"] == "mock"
+    assert unmatched_data["updated_flights"] == 0
+    assert unmatched_data["airports"]["HYD"]["aircraft_seen"] == 1
+
+    # When telemetry matches a seeded flight (by icao24), sync updates its position.
+    class _MatchingStubAdapter:
+        auth_status = {"configured": False, "mode": "stub"}
+
+        def fetch_airport_telemetry(self, airport_code: str) -> TelemetryResult:
+            return TelemetryResult(
+                airport_code=airport_code,
+                aircraft=(
+                    AircraftState(
+                        icao24="800abc",
+                        callsign="AI202",
+                        origin_country="India",
+                        airport_code=airport_code,
+                        latitude=17.62,
+                        longitude=77.25,
+                        baro_altitude_m=8534.4,
+                        altitude_ft=28000.0,
+                        velocity_mps=215.0,
+                        speed_knots=417.9,
+                        heading=292.0,
+                        on_ground=False,
+                        captured_at_utc=datetime(2026, 12, 20, 12, 0, 0, tzinfo=timezone.utc),
+                        data_source="live",
+                    ),
+                ),
+                data_source="live",
+                captured_at_utc=datetime(2026, 12, 20, 12, 0, 0, tzinfo=timezone.utc),
+            )
+
+        def fetch_all_airports(self):
+            return {"HYD": self.fetch_airport_telemetry("HYD")}
+
+    original_adapter = app.extensions["telemetry_adapter"]
+    app.extensions["telemetry_adapter"] = _MatchingStubAdapter()
+    try:
+        sync_res = client.post("/api/v1/telemetry/sync", json={"airport_code": "HYD"})
+    finally:
+        app.extensions["telemetry_adapter"] = original_adapter
+
+    assert sync_res.status_code == 200
+    sync_data = sync_res.get_json()
+    assert sync_data["data_source"] == "live"
+    assert sync_data["updated_flights"] == 1
+    assert sync_data["airports"]["HYD"]["aircraft_seen"] == 1
+
+    with app.app_context():
+        session = app.extensions["db_session_factory"]()
+        try:
+            flight = session.query(Flight).filter_by(flight_id="AI202").one()
+            assert flight.latitude == 17.62
+            assert flight.longitude == 77.25
+            assert flight.altitude_ft == 28000.0
+            assert flight.heading == 292.0
+            assert flight.data_source == "live"
+        finally:
+            session.close()

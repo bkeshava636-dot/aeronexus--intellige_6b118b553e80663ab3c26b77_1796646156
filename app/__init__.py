@@ -14,6 +14,7 @@ from app.extensions import init_database_extension
 from app.routes import api_bp, auth_bp, pages_bp
 from app.services.auth import AuthStore, get_csrf_token
 from app.services.disruption import load_disruption_thresholds
+from app.services.telemetry import OpenSkyTelemetryAdapter
 
 PACKAGE_DIR = Path(__file__).resolve().parent
 
@@ -82,6 +83,9 @@ def create_app(
     auth_store = AuthStore()
     auth_store.configure_from_env(source_env)
     app.extensions["auth_store"] = auth_store
+
+    # Wire M3's OpenSky telemetry adapter (reusing M1's OpenSkyConfig).
+    app.extensions["telemetry_adapter"] = OpenSkyTelemetryAdapter(app_cfg.opensky)
 
     # Expose CSRF token helper expected by M2 base.html.
     app.jinja_env.globals["csrf_token"] = get_csrf_token
