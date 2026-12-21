@@ -39,7 +39,12 @@
       <option value="high">High</option>
       <option value="critical">Critical</option>
     </select>
-    <button type="button" class="btn btn-sm btn-outline-secondary ms-auto" id="flightClearFilters">Clear Filters</button>
+    <div class="ms-auto d-flex gap-2">
+      <button type="button" class="btn btn-sm btn-primary" id="syncLiveFlightsBtn">
+        <i class="bi bi-broadcast me-1" id="syncLiveIcon"></i>Sync Live Flights
+      </button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="flightClearFilters">Clear Filters</button>
+    </div>
   </div>
   <div class="an-table-wrap">
     <table class="an-table">

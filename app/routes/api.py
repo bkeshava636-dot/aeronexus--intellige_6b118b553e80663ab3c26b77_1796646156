@@ -489,6 +489,25 @@ def list_flights():
     ]
     items = [f.to_dict() for f in flight_query.order_by(Flight.scheduled_departure_utc).all()]
 
+    live_store: dict[str, list[dict[str, Any]]] = current_app.extensions.get("live_flights", {})
+    seen_ids = {str(i.get("flight_id") or "") for i in items}
+    target_codes = list(SUPPORTED_AIRPORTS.keys()) if airport_code == "ALL" else [airport_code]
+    for code in target_codes:
+        for lf in live_store.get(code, []):
+            fid = str(lf.get("flight_id") or "")
+            if not fid or fid in seen_ids:
+                continue
+            if status_filter and lf.get("status") != status_filter:
+                continue
+            if severity_filter and lf.get("severity") != severity_filter:
+                continue
+            if search:
+                hay = f"{fid} {lf.get('airline','')} {lf.get('origin','')} {lf.get('destination','')}".lower()
+                if search not in hay:
+                    continue
+            seen_ids.add(fid)
+            items.append(lf)
+
     return jsonify(
         {
             "airport_code": airport_code,
@@ -496,6 +515,110 @@ def list_flights():
             "updated_at_utc": format_utc_iso(utc_now()),
             "airports": airports,
             "items": items,
+        }
+    )
+
+
+@api_bp.post("/flights/sync-live")
+@login_required
+def sync_live_flights():
+    from app.services.providers import create_aviation_client
+
+    payload = request.get_json(silent=True) or {}
+    raw_airport = str(payload.get("airport_code") or "ALL").strip().upper()
+    if raw_airport != "ALL" and raw_airport not in SUPPORTED_AIRPORTS:
+        return _error(
+            "VALIDATION_ERROR",
+            f"Unsupported airport_code {raw_airport!r}. Expected ALL, HYD, BOM, or VTZ.",
+            400,
+            field="airport_code",
+        )
+
+    app_cfg = current_app.config["AERONEXUS_CONFIG"]
+    aviation_client = create_aviation_client(app_cfg.aviation)
+    target_codes = list(SUPPORTED_AIRPORTS.keys()) if raw_airport == "ALL" else [raw_airport]
+    live_store: dict[str, list[dict[str, Any]]] = current_app.extensions.setdefault("live_flights", {})
+    session = get_db_session()
+
+    synced_count = 0
+    telemetry_updated = 0
+    errors: list[dict[str, Any]] = []
+    sources: set[str] = set()
+    now_iso = format_utc_iso(utc_now())
+
+    for code in target_codes:
+        meta = SUPPORTED_AIRPORTS[code]
+        try:
+            res = aviation_client.get_airport_schedules(code)
+            sources.add(res.data_source)
+            normalized: list[dict[str, Any]] = []
+            seen: set[str] = set()
+            for row in res.data or []:
+                fid = str(row.get("flight_id") or "").strip().upper()
+                if not fid or fid == "UNKNOWN" or fid in seen:
+                    continue
+                seen.add(fid)
+                raw_status = str(row.get("status") or "scheduled").strip().lower()
+                delay = int(row.get("delay_minutes") or 0)
+                if raw_status == "cancelled":
+                    status, severity = "cancelled", "critical"
+                elif delay >= 90:
+                    status, severity = "delayed", "critical"
+                elif delay >= 60:
+                    status, severity = "delayed", "high"
+                elif delay >= 30:
+                    status, severity = "delayed", "medium"
+                elif delay >= 15:
+                    status, severity = "delayed", "low"
+                elif raw_status in {"active", "landed", "scheduled", "boarding", "departed"}:
+                    status, severity = ("departed" if raw_status == "active" else ("on_time" if raw_status == "landed" else raw_status)), "none"
+                else:
+                    status, severity = "scheduled", "none"
+                normalized.append(
+                    {
+                        "flight_id": fid,
+                        "airline": row.get("airline") or "Unknown",
+                        "airport_code": code,
+                        "origin": row.get("origin") or code,
+                        "destination": row.get("destination") or "UNKNOWN",
+                        "status": status,
+                        "delay_minutes": max(0, delay),
+                        "severity": severity,
+                        "reason": "Live schedule feed" if delay > 0 else None,
+                        "gate": None,
+                        "terminal": None,
+                        "aircraft_type": None,
+                        "scheduled_departure_utc": now_iso,
+                        "estimated_departure_utc": now_iso,
+                        "passenger_count": 0,
+                        "connecting_passengers": 0,
+                        "lat": float(meta["lat"]),
+                        "lng": float(meta["lon"]),
+                        "heading": None,
+                        "altitude_ft": None,
+                        "data_source": res.data_source,
+                    }
+                )
+            live_store[code] = normalized
+            synced_count += len(normalized)
+        except Exception as exc:
+            errors.append({"airport_code": code, "error": str(exc)})
+
+        try:
+            tel = sync_flight_telemetry(session, airport_code=code)
+            telemetry_updated += int(tel.get("flights_updated", 0))
+        except Exception:
+            pass
+
+    overall_source = "live" if "live" in sources else ("mock" if "mock" in sources else "unavailable")
+    return jsonify(
+        {
+            "airport_code": raw_airport,
+            "data_source": overall_source,
+            "synced_flights": synced_count,
+            "telemetry_updated": telemetry_updated,
+            "errors": errors,
+            "updated_at_utc": now_iso,
         }
     )
 

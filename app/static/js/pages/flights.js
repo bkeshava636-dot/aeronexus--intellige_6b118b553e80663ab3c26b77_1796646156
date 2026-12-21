@@ -100,6 +100,34 @@
       document.getElementById("flightSeverityFilter").value = "";
       renderTable();
     });
+    const syncBtn = document.getElementById("syncLiveFlightsBtn");
+    if (syncBtn) {
+      syncBtn.addEventListener("click", async function () {
+        const icon = document.getElementById("syncLiveIcon");
+        const airport = window.AeroState.get().airport || "ALL";
+        syncBtn.disabled = true;
+        if (icon) icon.classList.add("an-spin");
+        try {
+          const resp = await fetch("/api/v1/flights/sync-live", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ airport_code: airport })
+          });
+          const data = await resp.json();
+          if (!resp.ok) throw new Error((data.error && data.error.message) || "Live sync failed");
+          window.AeroUI.showToast(
+            "Synced " + (data.synced_flights || 0) + " " + String(data.data_source || "mock").toUpperCase() + " flight(s) for " + airport + ".",
+            data.data_source === "live" ? "success" : "info"
+          );
+          await loadFlights();
+        } catch (err) {
+          window.AeroUI.showToast("Live sync failed: " + err.message, "danger");
+        } finally {
+          syncBtn.disabled = false;
+          if (icon) icon.classList.remove("an-spin");
+        }
+      });
+    }
     window.AeroState.on("airportChange", loadFlights);
     window.AeroState.on("refreshRequested", loadFlights);
     loadFlights();
