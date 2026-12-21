@@ -145,15 +145,81 @@ def _format_weather_summary(
     return summary, source
 
 
+def _normalize_recovery_actions(raw_actions: Any) -> list[dict[str, Any]]:
+    """Map M3 ``priority_actions`` entries to M2/AgentState ``actions`` shape."""
+    normalized: list[dict[str, Any]] = []
+    if not isinstance(raw_actions, list):
+        return normalized
+    for idx, item in enumerate(raw_actions, start=1):
+        if not isinstance(item, dict):
+            continue
+        raw_priority = item.get("priority")
+        if not raw_priority:
+            step = item.get("step", idx)
+            raw_priority = "P1" if step == 1 else "P2" if step == 2 else "P3"
+        owner = str(item.get("owner_team") or item.get("owner") or "ops")
+        title = str(item.get("title") or item.get("action") or f"Recovery Action {idx}")
+        normalized.append(
+            {
+                "action_id": str(item.get("action_id") or f"ACT-{idx:03d}"),
+                "category": str(item.get("category") or owner.replace("_ops", "") or "flight"),
+                "priority": str(raw_priority),
+                "title": title,
+                "description": str(item.get("description") or title),
+                "owner_team": owner,
+                "target_resource": item.get("target_resource"),
+                "eta_minutes": item.get("eta_minutes"),
+                "status": str(item.get("status") or "proposed"),
+            }
+        )
+    return normalized
+
+
 def _serialize_recovery_response(plan: RecoveryPlan) -> dict[str, Any]:
     disruption = plan.disruption
     flight = disruption.flight if disruption is not None else None
+    plan_dict = plan.to_dict()
+    status_map = {
+        "proposed": "pending_review",
+        "approved": "approved",
+        "executing": "approved",
+        "completed": "executed",
+        "rejected": "rejected",
+        "failed": "rejected",
+    }
+    findings = plan.agent_findings or {}
+    # Preserve all M3 model fields while exposing canonical docs/AGENT_STATE.md keys
+    # consumed by M2's recovery.js dashboard view.
+    plan_dict.setdefault("severity", disruption.severity if disruption is not None else "medium")
+    plan_dict.setdefault("actions", _normalize_recovery_actions(plan.priority_actions))
+    plan_dict.setdefault("approval_status", status_map.get(plan.status, "pending_review"))
+    plan_dict.setdefault("generated_at_utc", plan_dict.get("created_at_utc"))
+    plan_dict.setdefault("fallback_triggered", bool(plan.used_fallback_model))
+    plan_dict.setdefault("is_mock", plan.data_source == "mock")
+    plan_dict.setdefault("gate_change", findings.get("gate_change"))
+    plan_dict.setdefault(
+        "passenger_impact_summary",
+        f"{plan.passengers_impacted} passengers impacted; "
+        f"{plan.at_risk_connections} connecting passengers at risk.",
+    )
+    plan_dict.setdefault(
+        "crew_impact_summary",
+        "Crew FDTL status available via /api/v1/crew."
+        if "crew" not in findings
+        else str(findings["crew"]),
+    )
+    plan_dict.setdefault(
+        "baggage_impact_summary",
+        "Transfer baggage status available via /api/v1/baggage."
+        if "baggage" not in findings
+        else str(findings["baggage"]),
+    )
     return {
         "data_source": plan.data_source,
         "is_simulation": plan.is_simulation,
         "flight": flight.to_dict() if flight is not None else None,
         "disruption": disruption.to_dict() if disruption is not None else None,
-        "recovery_plan": plan.to_dict(),
+        "recovery_plan": plan_dict,
         "notifications": [],
         "errors": [],
     }

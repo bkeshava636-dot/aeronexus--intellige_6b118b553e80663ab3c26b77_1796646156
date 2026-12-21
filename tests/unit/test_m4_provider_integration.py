@@ -246,7 +246,20 @@ def test_recovery_by_id_endpoint_matches_contract(client):
     ok = client.get("/api/v1/recovery/REC-HYD-20261220-001")
     assert ok.status_code == 200
     data = ok.get_json()
-    assert data["recovery_plan"]["plan_id"] == "REC-HYD-20261220-001"
+    plan = data["recovery_plan"]
+    assert plan["plan_id"] == "REC-HYD-20261220-001"
+    # Verify M2 recovery.js / AgentState compatibility fields are present.
+    assert plan["severity"] == "critical"
+    assert plan["approval_status"] == "pending_review"
+    assert plan["is_mock"] is True
+    assert plan["fallback_triggered"] is False
+    assert plan["generated_at_utc"].endswith("Z")
+    assert len(plan["actions"]) == 2
+    assert plan["actions"][0]["priority"] == "P1"
+    assert "owner_team" in plan["actions"][0]
+    assert "passenger_impact_summary" in plan
+    assert "crew_impact_summary" in plan
+    assert "baggage_impact_summary" in plan
     assert data["disruption"]["disruption_id"] == "DIS-HYD-20261220-001"
     assert data["flight"]["flight_id"] == "AI202"
     assert data["data_source"] == "mock"
