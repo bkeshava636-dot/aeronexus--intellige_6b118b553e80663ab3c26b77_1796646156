@@ -1,0 +1,36 @@
+{
+  "airport_code": "ALL",
+  "range": "24h",
+  "data_source": "mock",
+  "updated_at_utc": "2026-12-19T10:30:00Z",
+  "kpis": {
+    "otp_pct": 74.2,
+    "total_disruptions": 14,
+    "avg_recovery_minutes": 46,
+    "passengers_reaccommodated": 412
+  },
+  "airport_performance": {
+    "labels": ["HYD", "BOM", "VTZ"],
+    "on_time_pct": [76, 64, 88],
+    "delayed_pct": [18, 28, 12],
+    "cancelled_pct": [6, 8, 0]
+  },
+  "disruption_causes": {
+    "labels": ["Weather", "Inbound Turnaround", "ATC / Slot", "Technical", "Crew FDTL"],
+    "counts": [5, 4, 2, 2, 1]
+  },
+  "recovery_trend": {
+    "labels": ["06:00", "09:00", "12:00", "15:00", "18:00", "21:00"],
+    "avg_minutes": [32, 44, 58, 51, 42, 36],
+    "pax_impacted": [180, 290, 420, 360, 240, 155]
+  },
+  "audit_rows": [
+    { "timestamp_utc": "2026-12-19T10:22:00Z", "airport_code": "HYD", "flight_id": "AI202", "type": "Weather Delay", "severity": "critical", "pax_impact": 174, "recovery_minutes": 55, "status": "proposed", "data_source": "mock" },
+    { "timestamp_utc": "2026-12-19T10:15:00Z", "airport_code": "BOM", "flight_id": "UK944", "type": "Cancellation", "severity": "critical", "pax_impact": 168, "recovery_minutes": 72, "status": "in_progress", "data_source": "mock" },
+    { "timestamp_utc": "2026-12-19T10:08:00Z", "airport_code": "BOM", "flight_id": "6E512", "type": "Crew FDTL + Delay", "severity": "high", "pax_impact": 178, "recovery_minutes": 48, "status": "in_progress", "data_source": "mock" },
+    { "timestamp_utc": "2026-12-19T09:50:00Z", "airport_code": "HYD", "flight_id": "SG408", "type": "Technical Cancel", "severity": "high", "pax_impact": 156, "recovery_minutes": 64, "status": "completed", "data_source": "mock" },
+    { "timestamp_utc": "2026-12-19T09:41:00Z", "airport_code": "VTZ", "flight_id": "6E719", "type": "Turnaround Delay", "severity": "medium", "pax_impact": 134, "recovery_minutes": 29, "status": "completed", "data_source": "mock" },
+    { "timestamp_utc": "2026-12-19T08:55:00Z", "airport_code": "BOM", "flight_id": "AI629", "type": "Weather Recovery", "severity": "medium", "pax_impact": 164, "recovery_minutes": 38, "status": "completed", "data_source": "mock" },
+    { "timestamp_utc": "2026-12-19T08:15:00Z", "airport_code": "HYD", "flight_id": "UK876", "type": "Inbound Delay", "severity": "medium", "pax_impact": 152, "recovery_minutes": 34, "status": "completed", "data_source": "mock" }
+  ]
+}

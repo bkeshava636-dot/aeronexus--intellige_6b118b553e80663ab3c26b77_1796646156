@@ -1,0 +1,165 @@
+{
+  "request_id": "REQ-MOCK-20261219-001",
+  "airport_code": "HYD",
+  "flight": {
+    "flight_id": "AI202",
+    "airline": "Air India",
+    "origin": "HYD",
+    "destination": "BOM",
+    "aircraft_type": "A320neo",
+    "icao24": "800abc",
+    "gate_current": "A12",
+    "terminal": "T1",
+    "scheduled_departure_utc": "2026-12-19T10:45:00Z",
+    "estimated_departure_utc": "2026-12-19T12:20:00Z",
+    "scheduled_arrival_utc": "2026-12-19T12:15:00Z",
+    "status": "delayed",
+    "delay_minutes": 95,
+    "passenger_count": 174,
+    "data_source": "mock"
+  },
+  "airport_context": {
+    "airport_code": "HYD",
+    "airport_name": "Rajiv Gandhi International Airport, Hyderabad",
+    "timezone": "Asia/Kolkata",
+    "weather_summary": "Convective cells NE sector · gusts 22 kt",
+    "weather_severity": "high",
+    "active_runways": 2,
+    "available_gates": ["B04", "B06"],
+    "standby_crew_count": 2,
+    "congestion_level": "moderate",
+    "data_source": "mock"
+  },
+  "disruption": {
+    "disruption_id": "DIS-MOCK-001",
+    "flight_id": "AI202",
+    "airport_code": "HYD",
+    "disruption_type": "weather",
+    "severity": "critical",
+    "delay_minutes": 95,
+    "reason": "Weather disruption — convective cells delaying departure slot",
+    "is_simulation": true,
+    "detected_at_utc": "2026-12-19T10:22:00Z",
+    "rule_triggered": "RULE_DELAY_GT_90_OR_CONN_RISK",
+    "data_source": "mock"
+  },
+  "flight_delay_findings": {
+    "delay_minutes": 95,
+    "delay_category": "major",
+    "knock_on_flight_ids": ["6E615", "UK876"],
+    "turnaround_breach": true,
+    "curfew_risk": false,
+    "recommended_buffer_minutes": 25,
+    "rationale": "95-minute departure slip breaches Gate A12 turnaround buffer for inbound 6E615 and cascades into BOM arrival bank."
+  },
+  "passenger_findings": {
+    "total_passengers": 174,
+    "connecting_passengers": 42,
+    "at_risk_connections": 28,
+    "priority_passengers": 9,
+    "rebooking_required_count": 28,
+    "meal_voucher_eligible": 174,
+    "hotel_eligible": 0,
+    "notification_candidates": 174,
+    "rationale": "28 connecting passengers miss minimum connect time at BOM; 9 require priority/wheelchair assistance."
+  },
+  "gate_findings": {
+    "current_gate": "A12",
+    "gate_conflict_detected": true,
+    "conflicting_flight_ids": ["6E615"],
+    "recommended_gate": "B04",
+    "alternative_gates": ["B06"],
+    "gate_compatibility_notes": "Gate B04 supports A320neo/A321 contact boarding and is clear until 19:00 IST.",
+    "rationale": "Moving AI202 from A12 to B04 eliminates the 40-minute stand overlap with 6E615."
+  },
+  "baggage_findings": {
+    "total_bags": 192,
+    "transfer_bags": 54,
+    "at_risk_bags": 36,
+    "reroute_required_count": 28,
+    "hold_action_required": true,
+    "carousel_impact": "T1-C2 retained; transfer staging moved to B-04 belt",
+    "rationale": "36 transfer bags tied to at-risk connections require expedited sorting and hold confirmation before offload."
+  },
+  "crew_findings": {
+    "crew_flight_duty_risk": true,
+    "affected_crew_ids": ["CRW-201"],
+    "standby_crew_available": true,
+    "proposed_replacement_crew_ids": ["CRW-203"],
+    "estimated_crew_ready_minutes": 30,
+    "rationale": "Captain CRW-201 reaches 10.5/12.0 FDTL hours; standby Captain CRW-203 (1.5h used) can assume command."
+  },
+  "recovery_plan": {
+    "plan_id": "REC-MOCK-20261219-001",
+    "summary": "MOCK RECOVERY PLAN: Reassign AI202 from Gate A12 to B04, swap Captain CRW-201 with standby CRW-203 to mitigate FDTL risk, hold/reroute 28 connecting passenger itineraries and 36 transfer bags, and dispatch simulated WhatsApp alerts.",
+    "severity": "critical",
+    "estimated_recovery_minutes": 55,
+    "confidence_score": null,
+    "actions": [
+      { "action_id": "ACT-01", "category": "gate", "priority": "P1", "title": "Reassign AI202 to Gate B04", "description": "Release Gate A12 for 6E615 and push boarding signage update to Terminal T1 screens.", "owner_team": "Apron & Gate Ops", "target_resource": "Gate B04", "eta_minutes": 10, "status": "proposed" },
+      { "action_id": "ACT-02", "category": "crew", "priority": "P1", "title": "Activate Standby Captain CRW-203", "description": "Relieve CRW-201 before exceeding 12h FDTL limit; brief CRW-203 on revised weather routing.", "owner_team": "Crew Scheduling", "target_resource": "CRW-203", "eta_minutes": 30, "status": "proposed" },
+      { "action_id": "ACT-03", "category": "passenger", "priority": "P1", "title": "Protect 28 At-Risk Connections", "description": "Prepare rebooking options on subsequent BOM departures and assign wheelchair escorts for 9 priority passengers.", "owner_team": "Passenger Recovery Desk", "target_resource": "28 PNRs", "eta_minutes": 25, "status": "proposed" },
+      { "action_id": "ACT-04", "category": "baggage", "priority": "P2", "title": "Stage & Reroute 36 Transfer Bags", "description": "Flag transfer tags at belt B-04 for priority offload or rebooking transfer reconciliation.", "owner_team": "Baggage Handling", "target_resource": "Belt B-04", "eta_minutes": 20, "status": "proposed" },
+      { "action_id": "ACT-05", "category": "communication", "priority": "P2", "title": "Send Delay & Gate Change Alerts (Sandbox)", "description": "Trigger templated WhatsApp updates with QR/rebooking links to approved test recipients only.", "owner_team": "Comms (M5 Twilio)", "target_resource": "174 pax (test mode)", "eta_minutes": 10, "status": "proposed" },
+      { "action_id": "ACT-06", "category": "flight", "priority": "P3", "title": "Coordinate Meal Vouchers & Slot Buffer", "description": "Issue meal vouchers for 174 passengers and confirm 25-minute tactical buffer with ATC.", "owner_team": "Ops Control", "target_resource": "AI202", "eta_minutes": 35, "status": "proposed" }
+    ],
+    "gate_change": { "from": "A12", "to": "B04" },
+    "passenger_impact_summary": "174 total affected · 28 at-risk connections · 9 priority assistance · meal vouchers eligible",
+    "crew_impact_summary": "1 captain FDTL risk (CRW-201) · standby replacement available (CRW-203, ready in 30 min)",
+    "baggage_impact_summary": "192 total bags · 54 transfer · 36 at-risk · 28 reroute candidates · hold required",
+    "model_used": null,
+    "fallback_triggered": false,
+    "is_mock": true,
+    "generated_at_utc": "2026-12-19T10:30:02Z",
+    "approval_status": "pending_review"
+  },
+  "notifications": [
+    { "notification_id": "NTF-001", "channel": "whatsapp", "recipient_masked": "+91-XXXX-XX1021", "template_type": "delay_alert", "status": "simulated", "rebooking_url": "/rebook/ANX7Q2 (pending M5/M4 route)", "qr_checkin_url": "/qr/ANX7Q2 (pending M5/M4 route)", "timestamp_utc": "2026-12-19T10:30:05Z" },
+    { "notification_id": "NTF-002", "channel": "whatsapp", "recipient_masked": "+91-XXXX-XX2084", "template_type": "rebooking_link", "status": "simulated", "rebooking_url": "/rebook/ANX7Q8 (pending M5/M4 route)", "qr_checkin_url": "/qr/ANX7Q8 (pending M5/M4 route)", "timestamp_utc": "2026-12-19T10:30:05Z" },
+    { "notification_id": "NTF-003", "channel": "dashboard", "recipient_masked": "OPS-HYD-DESK", "template_type": "gate_change", "status": "simulated", "rebooking_url": null, "qr_checkin_url": null, "timestamp_utc": "2026-12-19T10:30:06Z" }
+  ],
+  "execution_status": "completed",
+  "agent_statuses": {
+    "flight_delay_agent": {
+      "agent_id": "flight_delay_agent", "display_name": "Flight Delay Agent", "status": "completed",
+      "started_at_utc": "2026-12-19T10:30:00.100Z", "completed_at_utc": "2026-12-19T10:30:00.280Z",
+      "duration_ms": 180, "mode": "deterministic", "summary": "95m major delay · 2 knock-on flights flagged", "error_message": null
+    },
+    "passenger_agent": {
+      "agent_id": "passenger_agent", "display_name": "Passenger Agent", "status": "completed",
+      "started_at_utc": "2026-12-19T10:30:00.290Z", "completed_at_utc": "2026-12-19T10:30:00.510Z",
+      "duration_ms": 220, "mode": "deterministic", "summary": "28 at-risk connections · 9 priority pax", "error_message": null
+    },
+    "gate_agent": {
+      "agent_id": "gate_agent", "display_name": "Gate Agent", "status": "completed",
+      "started_at_utc": "2026-12-19T10:30:00.520Z", "completed_at_utc": "2026-12-19T10:30:00.690Z",
+      "duration_ms": 170, "mode": "deterministic", "summary": "Conflict A12 → recommend B04", "error_message": null
+    },
+    "baggage_agent": {
+      "agent_id": "baggage_agent", "display_name": "Baggage Agent", "status": "completed",
+      "started_at_utc": "2026-12-19T10:30:00.700Z", "completed_at_utc": "2026-12-19T10:30:00.890Z",
+      "duration_ms": 190, "mode": "deterministic", "summary": "36 transfer bags at risk · hold required", "error_message": null
+    },
+    "crew_agent": {
+      "agent_id": "crew_agent", "display_name": "Crew Agent", "status": "completed",
+      "started_at_utc": "2026-12-19T10:30:00.900Z", "completed_at_utc": "2026-12-19T10:30:01.080Z",
+      "duration_ms": 180, "mode": "deterministic", "summary": "FDTL risk on CRW-201 · swap CRW-203", "error_message": null
+    },
+    "resolution_agent": {
+      "agent_id": "resolution_agent", "display_name": "Resolution Agent", "status": "completed",
+      "started_at_utc": "2026-12-19T10:30:01.090Z", "completed_at_utc": "2026-12-19T10:30:02.410Z",
+      "duration_ms": 1320, "mode": "llm", "summary": "Synthesised mock structured plan (6 actions)", "error_message": null
+    }
+  },
+  "errors": [],
+  "data_sources": {
+    "flight": "mock",
+    "airport_context": "mock",
+    "disruption": "simulated",
+    "recovery_plan": "mock",
+    "notifications": "simulated"
+  },
+  "started_at_utc": "2026-12-19T10:30:00.100Z",
+  "updated_at_utc": "2026-12-19T10:30:02.410Z",
+  "completed_at_utc": "2026-12-19T10:30:02.410Z"
+}

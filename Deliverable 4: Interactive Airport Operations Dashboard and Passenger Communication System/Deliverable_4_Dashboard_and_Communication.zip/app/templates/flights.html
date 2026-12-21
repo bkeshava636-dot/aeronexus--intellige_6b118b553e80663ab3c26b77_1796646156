@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import kpi_card, source_banner %}
+
+{% block title %}Flights{% endblock %}
+{% block page_heading %}Flight Operations Monitor{% endblock %}
+{% block page_subheading %}Live / mock departures, arrivals, delay status &amp; disruption severity across HYD, BOM &amp; VTZ{% endblock %}
+
+{% block content %}
+{{ source_banner('flights-source-banner', 'Flight operations monitor — verify live/mock source badge above.') }}
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">{{ kpi_card('flt-total', 'Total Flights', 'bi-airplane', '#eff6ff', '#1d4ed8') }}</div>
+  <div class="col-6 col-lg-3">{{ kpi_card('flt-ontime', 'On Time / Departed', 'bi-check-circle', '#ecfdf5', '#059669') }}</div>
+  <div class="col-6 col-lg-3">{{ kpi_card('flt-delayed', 'Delayed', 'bi-clock-history', '#fffbeb', '#d97706') }}</div>
+  <div class="col-6 col-lg-3">{{ kpi_card('flt-cancelled', 'Cancelled', 'bi-x-octagon', '#fef2f2', '#dc2626') }}</div>
+</div>
+
+<div class="an-card">
+  <div class="an-card-header flex-wrap">
+    <h2 class="an-card-title"><i class="bi bi-table"></i> Flight Schedule &amp; Disruption Table</h2>
+    <span class="small text-muted" id="flightsResultCount">0 flights</span>
+  </div>
+  <div class="an-filter-bar">
+    <input type="search" class="form-control form-control-sm" id="flightSearch" placeholder="Search flight ID, airline, route, gate…" style="max-width: 260px;">
+    <select class="form-select form-select-sm" id="flightStatusFilter" style="width: auto;">
+      <option value="">All Statuses</option>
+      <option value="on_time">On Time</option>
+      <option value="boarding">Boarding</option>
+      <option value="scheduled">Scheduled</option>
+      <option value="departed">Departed</option>
+      <option value="delayed">Delayed</option>
+      <option value="cancelled">Cancelled</option>
+    </select>
+    <select class="form-select form-select-sm" id="flightSeverityFilter" style="width: auto;">
+      <option value="">All Severities</option>
+      <option value="none">None</option>
+      <option value="low">Low</option>
+      <option value="medium">Medium</option>
+      <option value="high">High</option>
+      <option value="critical">Critical</option>
+    </select>
+    <div class="ms-auto d-flex gap-2">
+      <button type="button" class="btn btn-sm btn-primary" id="syncLiveFlightsBtn">
+        <i class="bi bi-broadcast me-1" id="syncLiveIcon"></i>Sync Live Flights
+      </button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="flightClearFilters">Clear Filters</button>
+    </div>
+  </div>
+  <div class="an-table-wrap">
+    <table class="an-table">
+      <thead>
+        <tr>
+          <th>Flight</th>
+          <th>Airline</th>
+          <th>Route</th>
+          <th>Scheduled (IST)</th>
+          <th>Est. Dep (IST)</th>
+          <th>Status</th>
+          <th>Delay</th>
+          <th>Severity</th>
+          <th>Gate</th>
+          <th>Pax (Conn.)</th>
+          <th>Source</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="flightsTableBody">
+        <tr><td colspan="12" class="text-center text-muted py-4">Loading flights…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/flights.js') }}"></script>
+{% endblock %}

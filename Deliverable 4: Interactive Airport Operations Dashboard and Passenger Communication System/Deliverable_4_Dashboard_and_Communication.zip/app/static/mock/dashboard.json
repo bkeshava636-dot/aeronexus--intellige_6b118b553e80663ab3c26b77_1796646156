@@ -1,0 +1,110 @@
+{
+  "airport_code": "ALL",
+  "data_source": "mock",
+  "updated_at_utc": "2026-12-19T10:30:00Z",
+  "kpis": {
+    "total_flights": 18,
+    "on_time_flights": 11,
+    "delayed_flights": 5,
+    "cancelled_flights": 2,
+    "active_disruptions": 7,
+    "critical_disruptions": 2,
+    "passengers_impacted": 1126,
+    "at_risk_connections": 148,
+    "gates_available": 7,
+    "gates_total": 18,
+    "recovery_progress_pct": 68,
+    "avg_delay_minutes": 48
+  },
+  "by_airport": {
+    "HYD": {
+      "total_flights": 7, "on_time_flights": 4, "delayed_flights": 2, "cancelled_flights": 1,
+      "active_disruptions": 3, "critical_disruptions": 1, "passengers_impacted": 482,
+      "at_risk_connections": 68, "gates_available": 3, "gates_total": 6,
+      "recovery_progress_pct": 72, "avg_delay_minutes": 54,
+      "weather": "Convective cells NE sector · Gusts 22 kt", "runway_status": "2 active (09L/27R)", "overall": "elevated"
+    },
+    "BOM": {
+      "total_flights": 7, "on_time_flights": 4, "delayed_flights": 2, "cancelled_flights": 1,
+      "active_disruptions": 3, "critical_disruptions": 1, "passengers_impacted": 510,
+      "at_risk_connections": 64, "gates_available": 2, "gates_total": 7,
+      "recovery_progress_pct": 61, "avg_delay_minutes": 52,
+      "weather": "Low visibility haze · RVR 1200m", "runway_status": "Single runway ops (09/27)", "overall": "high"
+    },
+    "VTZ": {
+      "total_flights": 4, "on_time_flights": 3, "delayed_flights": 1, "cancelled_flights": 0,
+      "active_disruptions": 1, "critical_disruptions": 0, "passengers_impacted": 134,
+      "at_risk_connections": 16, "gates_available": 2, "gates_total": 5,
+      "recovery_progress_pct": 85, "avg_delay_minutes": 28,
+      "weather": "Partly cloudy · Sea breeze 14 kt", "runway_status": "Normal (10/28)", "overall": "normal"
+    }
+  },
+  "operational_status": {
+    "overall": "elevated",
+    "weather": "Active convective cells near HYD & low visibility at BOM",
+    "runway_status": "5/6 runways operational",
+    "telemetry_source": "mock",
+    "llm_status": "unavailable"
+  },
+  "charts": {
+    "hourly_delays": {
+      "labels": ["06:00", "08:00", "10:00", "12:00", "14:00", "16:00", "18:00"],
+      "on_time": [12, 15, 11, 10, 14, 13, 11],
+      "delayed": [1, 2, 4, 5, 3, 2, 3],
+      "cancelled": [0, 0, 1, 1, 0, 0, 0]
+    },
+    "severity_breakdown": {
+      "low": 1,
+      "medium": 2,
+      "high": 2,
+      "critical": 2
+    }
+  },
+  "alerts": [
+    {
+      "id": "ALT-001",
+      "severity": "critical",
+      "airport_code": "HYD",
+      "flight_id": "AI202",
+      "message": "AI202 (HYD→BOM) delayed 95 min due to weather; 42 connecting passengers at risk and Gate A12 conflict detected.",
+      "timestamp_utc": "2026-12-19T10:22:00Z",
+      "data_source": "mock"
+    },
+    {
+      "id": "ALT-002",
+      "severity": "critical",
+      "airport_code": "BOM",
+      "flight_id": "UK944",
+      "message": "UK944 (BOM→DEL) cancelled due to low visibility slot reduction; 168 passengers require rebooking.",
+      "timestamp_utc": "2026-12-19T10:15:00Z",
+      "data_source": "mock"
+    },
+    {
+      "id": "ALT-003",
+      "severity": "high",
+      "airport_code": "BOM",
+      "flight_id": "6E512",
+      "message": "6E512 (BOM→HYD) delayed 65 min; Captain FDTL limit within 40 min buffer.",
+      "timestamp_utc": "2026-12-19T10:08:00Z",
+      "data_source": "mock"
+    },
+    {
+      "id": "ALT-004",
+      "severity": "high",
+      "airport_code": "HYD",
+      "flight_id": "SG408",
+      "message": "SG408 (HYD→VTZ) cancelled — technical inspection pending clearance.",
+      "timestamp_utc": "2026-12-19T09:50:00Z",
+      "data_source": "mock"
+    },
+    {
+      "id": "ALT-005",
+      "severity": "medium",
+      "airport_code": "VTZ",
+      "flight_id": "6E719",
+      "message": "6E719 (VTZ→HYD) delayed 35 min awaiting inbound aircraft turnaround.",
+      "timestamp_utc": "2026-12-19T09:41:00Z",
+      "data_source": "mock"
+    }
+  ]
+}

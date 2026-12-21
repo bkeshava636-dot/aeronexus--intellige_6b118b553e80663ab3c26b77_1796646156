@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import kpi_card, source_banner %}
+
+{% block title %}Passengers &amp; Manifests{% endblock %}
+{% block page_heading %}Passengers &amp; Manifests{% endblock %}
+{% block page_subheading %}Synthetic masked manifest preview — connection risk, priority assistance &amp; notification status{% endblock %}
+
+{% block content %}
+{{ source_banner('pax-source-banner', 'All passenger records are synthetic masked mock fixtures (no real PII).') }}
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">{{ kpi_card('pax-total', 'Manifest Records', 'bi-people', '#eff6ff', '#1d4ed8') }}</div>
+  <div class="col-6 col-lg-3">{{ kpi_card('pax-atrisk', 'At-Risk Connections', 'bi-exclamation-diamond', '#fef2f2', '#dc2626') }}</div>
+  <div class="col-6 col-lg-3">{{ kpi_card('pax-assist', 'Special Assistance', 'bi-universal-access', '#f5f3ff', '#6d28d9') }}</div>
+  <div class="col-6 col-lg-3">{{ kpi_card('pax-rebook', 'Rebooking Needed', 'bi-arrow-repeat', '#fffbeb', '#d97706') }}</div>
+</div>
+
+<div class="an-card">
+  <div class="an-card-header flex-wrap">
+    <h2 class="an-card-title"><i class="bi bi-card-list"></i> Passenger Manifest</h2>
+    <span class="small text-muted" id="paxResultCount">0 passengers</span>
+  </div>
+  <div class="an-filter-bar">
+    <input type="search" class="form-control form-control-sm" id="paxSearch" placeholder="Search PNR, name, flight, seat…" style="max-width: 260px;">
+    <select class="form-select form-select-sm" id="paxFlightFilter" style="width: auto;">
+      <option value="">All Flights</option>
+    </select>
+    <select class="form-select form-select-sm" id="paxRiskFilter" style="width: auto;">
+      <option value="">All Connection Risks</option>
+      <option value="high">High Risk</option>
+      <option value="medium">Medium Risk</option>
+      <option value="low">Low Risk</option>
+      <option value="none">None</option>
+    </select>
+    <select class="form-select form-select-sm" id="paxStatusFilter" style="width: auto;">
+      <option value="">All Booking Statuses</option>
+      <option value="confirmed">Confirmed</option>
+      <option value="checked_in">Checked In</option>
+      <option value="rebooking_required">Rebooking Required</option>
+      <option value="rebooked">Rebooked</option>
+    </select>
+    <button type="button" class="btn btn-sm btn-outline-secondary ms-auto" id="paxClearFilters">Clear</button>
+  </div>
+  <div class="an-table-wrap">
+    <table class="an-table">
+      <thead>
+        <tr>
+          <th>PNR</th>
+          <th>Passenger</th>
+          <th>Flight</th>
+          <th>Seat / Class</th>
+          <th>Booking Status</th>
+          <th>Connection</th>
+          <th>Risk</th>
+          <th>Special Assist</th>
+          <th>Bags</th>
+          <th>Alert Status</th>
+          <th>Source</th>
+        </tr>
+      </thead>
+      <tbody id="paxTableBody">
+        <tr><td colspan="11" class="text-center text-muted py-4">Loading passenger manifest…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/passengers.js') }}"></script>
+{% endblock %}

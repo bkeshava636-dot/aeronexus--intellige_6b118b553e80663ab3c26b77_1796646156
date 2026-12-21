@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AeroNexus — Intelligent Airport Disruption Management and Recovery Command Centre">
+  <meta name="csrf-token" content="{{ csrf_token() if csrf_token is defined else '' }}">
+  <title>{% block title %}AeroNexus{% endblock %} · Airport Operations Command Centre</title>
+
+  <!-- Bootstrap 5.3 & Bootstrap Icons (CDN; graceful layout fallback if offline) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" crossorigin="anonymous">
+
+  {% block head_extra %}{% endblock %}
+
+  <!-- AeroNexus Custom Design System (M2) -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/aeronexus.css') }}">
+</head>
+<body data-active-page="{{ active_page | default('dashboard') }}" data-default-airport="{{ selected_airport | default('ALL') }}" data-mode="{{ data_mode | default('mock') }}">
+
+<div class="an-shell">
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="an-sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <!-- Sidebar Navigation -->
+  <aside class="an-sidebar" id="sidebar" aria-label="Primary Navigation">
+    <a class="an-brand" href="/">
+      <div class="an-brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.2-1.1.7l-1.1 2.2L9 13l-2.5 2.5-2.8-.6-1.2 1.2 3.2 1.7L7.4 21l1.2-1.2-.6-2.8L10.5 14.5l3.9 6.4 2.2-1.1c.5-.2.8-.6.7-1.1z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="an-brand-title">AeroNexus</div>
+        <div class="an-brand-sub">Ops Command · HYD·BOM·VTZ</div>
+      </div>
+    </a>
+
+    <nav class="an-nav-scroll">
+      <div class="an-nav-group-label">Command Centre</div>
+      <a class="an-nav-link {% if active_page == 'dashboard' %}active{% endif %}" href="/">
+        <i class="bi bi-speedometer2"></i><span>Overview</span>
+      </a>
+      <a class="an-nav-link {% if active_page == 'simulation' %}active{% endif %}" href="/simulation">
+        <i class="bi bi-lightning-charge"></i><span>Disruption Simulation</span>
+      </a>
+      <a class="an-nav-link {% if active_page == 'pipeline' %}active{% endif %}" href="/pipeline">
+        <i class="bi bi-diagram-3"></i><span>6-Agent Pipeline</span>
+      </a>
+      <a class="an-nav-link {% if active_page == 'recovery' %}active{% endif %}" href="/recovery">
+        <i class="bi bi-shield-check"></i><span>Recovery Plan</span>
+      </a>
+
+      <div class="an-nav-group-label">Airport Operations</div>
+      <a class="an-nav-link {% if active_page == 'flights' %}active{% endif %}" href="/flights">
+        <i class="bi bi-airplane"></i><span>Flights</span>
+        <span class="an-nav-badge" id="navDelayedCount" hidden>0</span>
+      </a>
+      <a class="an-nav-link {% if active_page == 'passengers' %}active{% endif %}" href="/passengers">
+        <i class="bi bi-people"></i><span>Passengers &amp; Manifests</span>
+      </a>
+      <a class="an-nav-link {% if active_page == 'gates' %}active{% endif %}" href="/gates">
+        <i class="bi bi-door-open"></i><span>Gates</span>
+      </a>
+      <a class="an-nav-link {% if active_page == 'baggage' %}active{% endif %}" href="/baggage">
+        <i class="bi bi-luggage"></i><span>Baggage</span>
+      </a>
+      <a class="an-nav-link {% if active_page == 'crew' %}active{% endif %}" href="/crew">
+        <i class="bi bi-person-badge"></i><span>Crew</span>
+      </a>
+
+      <div class="an-nav-group-label">Analytics &amp; Audit</div>
+      <a class="an-nav-link {% if active_page == 'reports' %}active{% endif %}" href="/reports">
+        <i class="bi bi-bar-chart-line"></i><span>Operational Reports</span>
+      </a>
+    </nav>
+
+    <div class="an-sidebar-footer">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <span class="small fw-semibold text-white-50">SYSTEM MODE</span>
+        <span class="an-badge an-badge-warning" id="sidebarModeBadge" style="font-size: 10px; padding: 2px 7px;">MOCK</span>
+      </div>
+      <div class="an-clock-box tabular-nums">
+        <div class="an-clock-row">
+          <span class="an-clock-label">IST (LOCAL)</span>
+          <span id="clockIST">--:--:--</span>
+        </div>
+        <div class="an-clock-row">
+          <span class="an-clock-label">UTC (STORAGE)</span>
+          <span id="clockUTC">--:--:--</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Column -->
+  <div class="an-main">
+    <!-- Top Sticky Header -->
+    <header class="an-header">
+      <div class="an-header-left">
+        <button class="an-menu-btn" id="mobileMenuBtn" type="button" aria-label="Toggle navigation menu">
+          <i class="bi bi-list fs-5"></i>
+        </button>
+        <div class="min-w-0">
+          <h1 class="an-page-title">{% block page_heading %}Operations Command Centre{% endblock %}</h1>
+          <p class="an-page-subtitle">{% block page_subheading %}Real-time disruption monitoring &amp; recovery orchestration{% endblock %}</p>
+        </div>
+      </div>
+
+      <div class="an-header-right">
+        <!-- Airport Selector -->
+        <div class="an-airport-select-wrap" title="Filter operational view by airport">
+          <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>
+          <select class="an-airport-select" id="globalAirportSelect" aria-label="Select airport">
+            <option value="ALL">All Airports (3)</option>
+            <option value="HYD">HYD · Hyderabad</option>
+            <option value="BOM">BOM · Mumbai</option>
+            <option value="VTZ">VTZ · Visakhapatnam</option>
+          </select>
+        </div>
+
+        <!-- Global Data Source Status Pill -->
+        <button type="button" class="an-source-pill an-source-mock" id="globalSourcePill" title="Click for data source & API contract details">
+          <span class="dot"></span>
+          <span class="an-source-pill-label" id="globalSourceLabel">MOCK</span>
+        </button>
+
+        <!-- Auto-Refresh Toggle -->
+        <button type="button" class="an-icon-btn is-active" id="autoRefreshBtn" title="Toggle auto-refresh (30s)" aria-label="Toggle auto-refresh">
+          <i class="bi bi-broadcast"></i>
+        </button>
+
+        <!-- Manual Refresh -->
+        <button type="button" class="an-icon-btn" id="manualRefreshBtn" title="Refresh data now" aria-label="Refresh data">
+          <i class="bi bi-arrow-clockwise" id="manualRefreshIcon"></i>
+        </button>
+
+        <!-- Notifications Bell -->
+        <button type="button" class="an-icon-btn" id="notificationsBtn" title="Active disruption alerts" aria-label="Open notifications">
+          <i class="bi bi-bell"></i>
+          <span class="an-notif-dot" id="notifCount">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Page Body -->
+    <main class="an-content" id="mainContent">
+      {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="an-footer">
+      <div>
+        <strong>AeroNexus</strong> · Operations Command Centre (Flask Jinja2 · Bootstrap 5 · Chart.js · Leaflet)
+      </div>
+      <div class="d-flex align-items-center gap-3 tabular-nums">
+        <span>Last sync: <strong id="footerLastSync">—</strong></span>
+        <span class="text-muted">AeroNexus · Airport Operations &amp; Disruption Recovery (HYD · BOM · VTZ)</span>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<!-- Notifications Popover Panel -->
+<aside class="an-notif-panel" id="notifPanel" aria-label="Disruption Alerts">
+  <div class="an-card-header">
+    <h2 class="an-card-title"><i class="bi bi-bell-fill"></i> Active Alerts</h2>
+    <button type="button" class="btn-close btn-sm" id="closeNotifPanel" aria-label="Close alerts"></button>
+  </div>
+  <div id="notifList" style="overflow-y: auto; max-height: 55vh;">
+    <div class="an-empty-state py-4">
+      <i class="bi bi-check-circle"></i>
+      <div>No active alerts loaded.</div>
+    </div>
+  </div>
+  <div class="p-2 border-top bg-light d-flex justify-content-between align-items-center">
+    <span class="small text-muted px-2">Contract: <code>/api/v1/dashboard/summary</code></span>
+    <a href="/recovery" class="btn btn-sm btn-primary">View Recovery Plan</a>
+  </div>
+</aside>
+
+<!-- Shared Detail Modal -->
+<div class="modal fade" id="detailModal" tabindex="-1" aria-labelledby="detailModalTitle" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header bg-light">
+        <h5 class="modal-title fw-bold" id="detailModalTitle">Details</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" id="detailModalBody"></div>
+      <div class="modal-footer" id="detailModalFooter">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Data Source Info Modal -->
+<div class="modal fade" id="sourceInfoModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header bg-light">
+        <h5 class="modal-title fw-bold"><i class="bi bi-database-check text-primary me-2"></i>Data Source &amp; Integration Status</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" id="sourceInfoBody">
+        <p class="small text-secondary">AeroNexus enforces strict truthfulness labels across all views:</p>
+        <div class="d-flex flex-column gap-2 mb-3">
+          <div class="d-flex align-items-center gap-2"><span class="an-source-pill an-source-live"><span class="dot"></span>LIVE</span><span class="small">Served by the AeroNexus Flask backend with live provider/DB data.</span></div>
+          <div class="d-flex align-items-center gap-2"><span class="an-source-pill an-source-mock"><span class="dot"></span>MOCK</span><span class="small">Synthetic contract-compliant JSON fixtures (not live aircraft/AI data).</span></div>
+          <div class="d-flex align-items-center gap-2"><span class="an-source-pill an-source-simulated"><span class="dot"></span>SIMULATED</span><span class="small">What-if scenario output — never overwrites live operational records.</span></div>
+          <div class="d-flex align-items-center gap-2"><span class="an-source-pill an-source-cached"><span class="dot"></span>CACHED</span><span class="small">Previously fetched snapshot retained while upstream refreshes.</span></div>
+          <div class="d-flex align-items-center gap-2"><span class="an-source-pill an-source-unavailable"><span class="dot"></span>UNAVAILABLE</span><span class="small">Backend/provider unreachable or not configured.</span></div>
+        </div>
+        <div class="border rounded p-2 bg-light small" id="sourceInfoDiagnostics"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary btn-sm" data-bs-dismiss="modal">Understood</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="an-toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+<!-- Core JS Vendor Libraries -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+
+<!-- AeroNexus Modular Frontend Architecture (M2) -->
+<script src="{{ url_for('static', filename='js/config.js') }}"></script>
+<script src="{{ url_for('static', filename='js/state.js') }}"></script>
+<script src="{{ url_for('static', filename='js/api-client.js') }}"></script>
+<script src="{{ url_for('static', filename='js/components.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script src="{{ url_for('static', filename='js/map.js') }}"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

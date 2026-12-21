@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import kpi_card, source_banner %}
+
+{% block title %}Gates{% endblock %}
+{% block page_heading %}Gates &amp; Stand Allocation{% endblock %}
+{% block page_subheading %}Visual gate availability, turnaround conflicts &amp; reassignment candidates across HYD, BOM &amp; VTZ{% endblock %}
+
+{% block content %}
+{{ source_banner('gates-source-banner', 'Gate & stand allocation records — verify live/mock source badge above.') }}
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">{{ kpi_card('gate-total', 'Total Gates', 'bi-door-open', '#eff6ff', '#1d4ed8') }}</div>
+  <div class="col-6 col-lg-3">{{ kpi_card('gate-available', 'Available', 'bi-check2-square', '#ecfdf5', '#059669') }}</div>
+  <div class="col-6 col-lg-3">{{ kpi_card('gate-occupied', 'Occupied', 'bi-airplane-fill', '#f0f9ff', '#0284c7') }}</div>
+  <div class="col-6 col-lg-3">{{ kpi_card('gate-conflict', 'Conflicts', 'bi-exclamation-triangle-fill', '#fef2f2', '#dc2626') }}</div>
+</div>
+
+<!-- Visual Gate Board -->
+<div class="an-card mb-4">
+  <div class="an-card-header flex-wrap">
+    <h2 class="an-card-title"><i class="bi bi-grid-3x3-gap"></i> Gate Status Board</h2>
+    <div class="d-flex flex-wrap gap-2 small">
+      <span class="an-badge an-badge-success">Available</span>
+      <span class="an-badge an-badge-info">Occupied</span>
+      <span class="an-badge an-badge-danger">Conflict</span>
+      <span class="an-badge an-badge-warning">Maintenance</span>
+    </div>
+  </div>
+  <div class="an-card-body">
+    <div class="an-gate-grid" id="gatesGrid">
+      <div class="text-muted small">Loading gate tiles…</div>
+    </div>
+  </div>
+</div>
+
+<!-- Detailed Table -->
+<div class="an-card">
+  <div class="an-card-header flex-wrap">
+    <h2 class="an-card-title"><i class="bi bi-table"></i> Gate Assignment Details</h2>
+    <span class="small text-muted" id="gatesResultCount">0 gates</span>
+  </div>
+  <div class="an-filter-bar">
+    <input type="search" class="form-control form-control-sm" id="gateSearch" placeholder="Search gate, terminal, flight…" style="max-width: 240px;">
+    <select class="form-select form-select-sm" id="gateStatusFilter" style="width: auto;">
+      <option value="">All Statuses</option>
+      <option value="available">Available</option>
+      <option value="occupied">Occupied</option>
+      <option value="conflict">Conflict</option>
+      <option value="maintenance">Maintenance</option>
+    </select>
+    <select class="form-select form-select-sm" id="gateTerminalFilter" style="width: auto;">
+      <option value="">All Terminals</option>
+      <option value="T1">T1</option>
+      <option value="T2">T2</option>
+    </select>
+    <button type="button" class="btn btn-sm btn-outline-secondary ms-auto" id="gateClearFilters">Clear</button>
+  </div>
+  <div class="an-table-wrap">
+    <table class="an-table">
+      <thead>
+        <tr>
+          <th>Gate</th>
+          <th>Airport</th>
+          <th>Terminal</th>
+          <th>Stand Type</th>
+          <th>Status</th>
+          <th>Assigned Flight</th>
+          <th>Next Flight</th>
+          <th>Turnaround Window</th>
+          <th>Conflict / Note</th>
+          <th>Source</th>
+        </tr>
+      </thead>
+      <tbody id="gatesTableBody">
+        <tr><td colspan="10" class="text-center text-muted py-4">Loading gates…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/gates.js') }}"></script>
+{% endblock %}
