@@ -43,9 +43,9 @@
     }
     if (!map) {
       map = window.L.map(containerId, { zoomControl: true, scrollWheelZoom: false }).setView([18.0, 77.8], 6);
-      window.L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-        attribution: "&copy; OpenStreetMap &copy; CARTO",
-        maxZoom: 16
+      window.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap contributors",
+        maxZoom: 18
       }).addTo(map);
       layerGroup = window.L.layerGroup().addTo(map);
     }

@@ -28,7 +28,7 @@
             '<div class="small text-muted">' +
               "Plan ID: <code class='me-2'>" + esc(plan.plan_id) + "</code>" +
               "Generated: " + esc(window.AeroState.formatTimeIST(plan.generated_at_utc, true)) +
-              " · Model: <strong>" + esc(plan.model_used || "Mock fixture (Groq pending M1/M5)") + "</strong>" +
+              " · Model: <strong>" + esc(plan.model_used || "mock-no-llm") + "</strong>" +
             "</div>" +
           "</div>" +
           '<div class="text-md-end">' +

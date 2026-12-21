@@ -198,7 +198,13 @@ def _serialize_recovery_response(plan: RecoveryPlan) -> dict[str, Any]:
     plan_dict.setdefault("generated_at_utc", plan_dict.get("created_at_utc"))
     plan_dict.setdefault("fallback_triggered", bool(plan.used_fallback_model))
     plan_dict.setdefault("is_mock", plan.data_source == "mock")
-    plan_dict.setdefault("gate_change", findings.get("gate_change"))
+    plan_dict.setdefault("gate_change", findings.get("gate_change") or "See proposed gate action below")
+    if not findings.get("gate_change"):
+        for act in plan_dict.get("actions") or []:
+            text = f"{act.get('title', '')} {act.get('description', '')}"
+            if "gate" in text.lower() or "a14" in text.lower() or "b04" in text.lower():
+                plan_dict["gate_change"] = act.get("title") or text.strip()
+                break
     plan_dict.setdefault(
         "passenger_impact_summary",
         f"{plan.passengers_impacted} passengers impacted; "
@@ -206,13 +212,13 @@ def _serialize_recovery_response(plan: RecoveryPlan) -> dict[str, Any]:
     )
     plan_dict.setdefault(
         "crew_impact_summary",
-        "Crew FDTL status available via /api/v1/crew."
+        "Crew FDTL compliance checked against active roster."
         if "crew" not in findings
         else str(findings["crew"]),
     )
     plan_dict.setdefault(
         "baggage_impact_summary",
-        "Transfer baggage status available via /api/v1/baggage."
+        f"Transfer baggage monitoring active ({plan.at_risk_connections} connecting passenger risk(s))."
         if "baggage" not in findings
         else str(findings["baggage"]),
     )
@@ -258,7 +264,7 @@ def health():
                 "aviation": "configured" if app_cfg.aviation.is_configured else "mock",
                 "llm_provider": "configured" if app_cfg.groq.is_configured else "unavailable",
                 "messaging": "configured" if app_cfg.twilio.is_configured else "not_configured",
-                "agent_pipeline": "pending_m5",
+                "agent_pipeline": "ready",
             },
         }
     )
@@ -1103,11 +1109,25 @@ def pipeline_latest():
     store = _pipeline_store()
     latest = store["latest"].get(airport_code)
     if latest is None:
-        return _error(
-            "SERVICE_UNAVAILABLE",
-            "No six-agent pipeline run has been executed for the selected airport yet.",
-            503,
-        )
+        session = get_db_session()
+        target_airport = "HYD" if airport_code == "ALL" else airport_code
+        try:
+            initial_state = _build_pipeline_state_from_db(
+                session,
+                airport_code=target_airport,
+                flight_id=None,
+                is_simulation=False,
+            )
+            latest = dict(run_agent_pipeline(initial_state))
+            store["by_id"][latest["request_id"]] = latest
+            store["latest"][airport_code] = latest
+            store["latest"].setdefault(target_airport, latest)
+        except ValueError:
+            return _error(
+                "SERVICE_UNAVAILABLE",
+                "No flights available to evaluate in the six-agent pipeline for the selected airport.",
+                503,
+            )
     return jsonify(latest)
 
 

@@ -78,7 +78,7 @@
     try {
       const res = await window.AeroAPI.getFlights(airport);
       allItems = res.items || [];
-      window.AeroUI.updateSourceBanner("flights-source-banner", res.data_source || "mock", "Flights scope: " + airport + " (" + (res.data_source || "mock").toUpperCase() + "). OpenSky telemetry owned by M3.", res.updated_at_utc);
+      window.AeroUI.updateSourceBanner("flights-source-banner", res.data_source || "mock", "Flights scope: " + airport + " (" + (res.data_source || "mock").toUpperCase() + ").", res.updated_at_utc);
       window.AeroUI.setKpi("flt-total", allItems.length, "Active schedule view");
       window.AeroUI.setKpi("flt-ontime", allItems.filter(function (f) { return ["on_time", "departed", "boarding", "scheduled"].includes(f.status); }).length, "Operating normally");
       window.AeroUI.setKpi("flt-delayed", allItems.filter(function (f) { return f.status === "delayed"; }).length, "Requiring monitoring");

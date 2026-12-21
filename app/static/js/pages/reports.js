@@ -63,7 +63,7 @@
         src,
         src === "live"
           ? "Live operational reporting data from backend."
-          : "MOCK report analytics — backend reporting & audit export owned by M4/M6.",
+          : "Operational report analytics (mock/seeded records).",
         currentReport.updated_at_utc
       );
 

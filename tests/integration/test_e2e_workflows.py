@@ -128,7 +128,10 @@ def test_5_2_5_whatsapp_and_qr_routes_resolve(e2e_client):
     assert body["notification"]["channel"] == "whatsapp"
     assert body["links"]["booking_status"] == "pending_confirmation"
 
-    checkin_path = body["links"]["qr_checkin_url"].replace("http://127.0.0.1:5000", "")
+    from urllib.parse import urlsplit
+
+    parsed = urlsplit(body["links"]["qr_checkin_url"])
+    checkin_path = f"{parsed.path}?{parsed.query}" if parsed.query else parsed.path
     page_resp = client.get(checkin_path)
     assert page_resp.status_code == 200
 
