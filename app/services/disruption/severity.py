@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Mapping
 
 from app.models.disruption import DISRUPTION_SEVERITIES
 from app.services.disruption.config import DisruptionThresholds
@@ -62,6 +62,41 @@ def _delay_category(delay_minutes: int, disruption_type: str, thresholds: Disrup
     if delay_minutes >= thresholds.delay_low_minutes:
         return "minor"
     return "none"
+
+
+def derive_weather_severity(weather_data: Mapping[str, Any] | None) -> str | None:
+    """Deterministically map normalised airport weather data to a severity tier.
+
+    Returns ``None`` for benign/missing weather so normal conditions do not
+    trigger spurious disruption escalations.
+    """
+    if not weather_data:
+        return None
+
+    condition = str(weather_data.get("condition") or "").strip().lower()
+    raw_wind = weather_data.get("wind_kph")
+    raw_vis = weather_data.get("visibility_km")
+
+    wind_kph = float(raw_wind) if isinstance(raw_wind, (int, float)) else None
+    vis_km = float(raw_vis) if isinstance(raw_vis, (int, float)) else None
+
+    severe_keywords = ("thunderstorm", "cyclone", "hurricane", "squall", "tornado", "blizzard")
+    high_keywords = ("storm", "heavy rain", "dense fog", "dust", "sand", "gale", "freezing")
+    medium_keywords = ("fog", "mist", "haze", "rain", "shower", "snow")
+
+    if any(kw in condition for kw in severe_keywords):
+        return "critical"
+    if (vis_km is not None and vis_km < 0.8) or (wind_kph is not None and wind_kph >= 65.0):
+        return "critical"
+    if any(kw in condition for kw in high_keywords):
+        return "high"
+    if (vis_km is not None and vis_km < 1.5) or (wind_kph is not None and wind_kph >= 45.0):
+        return "high"
+    if (vis_km is not None and vis_km < 4.0) or (wind_kph is not None and wind_kph >= 30.0):
+        return "medium"
+    if any(kw in condition for kw in medium_keywords):
+        return "low"
+    return None
 
 
 def classify_severity(

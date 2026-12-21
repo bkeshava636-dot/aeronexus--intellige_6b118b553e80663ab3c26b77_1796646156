@@ -29,11 +29,13 @@ from app.models import (
 from app.services.auth import login_required
 from app.services.disruption import (
     SimulationValidationError,
+    derive_weather_severity,
     detect_disruptions_from_db,
     persist_simulation_record,
     reset_simulations,
     simulate_disruption,
 )
+from app.services.providers import ProviderError, mask_secret
 from app.services.telemetry import sync_flight_telemetry
 
 api_bp = Blueprint("api", __name__, url_prefix="/api/v1")
@@ -80,6 +82,83 @@ def _aggregate_data_source(items: list[dict[str, Any]], fallback: str = "mock") 
     return fallback
 
 
+def _fetch_weather_by_airport(
+    airport_code: str,
+) -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]], list[dict[str, str]]]:
+    """Fetch weather snapshots from M1's adapter with per-airport error isolation."""
+    weather_client = current_app.extensions["weather_client"]
+    codes = sorted(SUPPORTED_AIRPORTS) if airport_code == "ALL" else [airport_code]
+    by_airport: dict[str, dict[str, Any]] = {}
+    items: list[dict[str, Any]] = []
+    errors: list[dict[str, str]] = []
+
+    for code in codes:
+        try:
+            res = weather_client.get_airport_weather(code)
+            data = dict(res.data) if isinstance(res.data, dict) else {}
+            data.setdefault("airport_code", code)
+            data["data_source"] = res.data_source
+            data["provider"] = res.provider
+            data["weather_severity"] = derive_weather_severity(data)
+            by_airport[code] = data
+            items.append(data)
+        except ProviderError as exc:
+            errors.append(
+                {
+                    "airport_code": code,
+                    "code": exc.code,
+                    "message": exc.message,
+                }
+            )
+    return by_airport, items, errors
+
+
+def _format_weather_summary(
+    airport_code: str,
+    weather_items: list[dict[str, Any]],
+    weather_errors: list[dict[str, str]],
+) -> tuple[str, str]:
+    """Build a concise truthful weather label and aggregate data_source."""
+    if not weather_items:
+        if weather_errors:
+            return f"Unavailable ({weather_errors[0]['code']})", "unavailable"
+        return "Unavailable", "unavailable"
+
+    source = _aggregate_data_source(weather_items, fallback="unavailable")
+    if airport_code != "ALL" and len(weather_items) == 1:
+        w = weather_items[0]
+        parts = [str(w.get("condition") or "Unknown")]
+        if w.get("temp_c") is not None:
+            parts.append(f"{w['temp_c']}°C")
+        if w.get("wind_kph") is not None:
+            parts.append(f"wind {w['wind_kph']} kph")
+        if w.get("visibility_km") is not None:
+            parts.append(f"vis {w['visibility_km']} km")
+        return " · ".join(parts), source
+
+    summary = ", ".join(
+        f"{w['airport_code']}: {w.get('condition', 'Unknown')}" for w in weather_items
+    )
+    if weather_errors:
+        failed_codes = ", ".join(err["airport_code"] for err in weather_errors)
+        summary = f"{summary} (unavailable: {failed_codes})"
+    return summary, source
+
+
+def _serialize_recovery_response(plan: RecoveryPlan) -> dict[str, Any]:
+    disruption = plan.disruption
+    flight = disruption.flight if disruption is not None else None
+    return {
+        "data_source": plan.data_source,
+        "is_simulation": plan.is_simulation,
+        "flight": flight.to_dict() if flight is not None else None,
+        "disruption": disruption.to_dict() if disruption is not None else None,
+        "recovery_plan": plan.to_dict(),
+        "notifications": [],
+        "errors": [],
+    }
+
+
 # ---------------------------------------------------------------------------
 # Health & System Status
 # ---------------------------------------------------------------------------
@@ -107,9 +186,53 @@ def health():
                 "database": db_status,
                 "disruption_engine": "ready",
                 "telemetry": "configured" if app_cfg.opensky.is_configured else "mock",
+                "weather": "configured" if app_cfg.weather.is_configured else "mock",
+                "aviation": "configured" if app_cfg.aviation.is_configured else "mock",
                 "llm_provider": "configured" if app_cfg.groq.is_configured else "unavailable",
                 "messaging": "configured" if app_cfg.twilio.is_configured else "not_configured",
                 "agent_pipeline": "pending_m5",
+            },
+        }
+    )
+
+
+@api_bp.get("/providers/status")
+@login_required
+def providers_status():
+    """Return a secret-safe status inventory of all M1 external providers."""
+    app_cfg = current_app.config["AERONEXUS_CONFIG"]
+    telemetry_adapter = current_app.extensions["telemetry_adapter"]
+    return jsonify(
+        {
+            "updated_at_utc": format_utc_iso(utc_now()),
+            "providers": {
+                "groq": {
+                    "configured": app_cfg.groq.is_configured,
+                    "api_key": mask_secret(app_cfg.groq.api_key),
+                    "primary_model": app_cfg.groq.primary_model,
+                    "fallback_models": list(app_cfg.groq.fallback_models),
+                    "mode": "live" if app_cfg.groq.is_configured else "unavailable",
+                },
+                "weather": {
+                    "configured": app_cfg.weather.is_configured,
+                    "provider": app_cfg.weather.provider,
+                    "api_key": mask_secret(app_cfg.weather.api_key),
+                    "mode": "live" if app_cfg.weather.is_configured else "mock",
+                },
+                "aviation": {
+                    "configured": app_cfg.aviation.is_configured,
+                    "provider": app_cfg.aviation.provider,
+                    "api_key": mask_secret(app_cfg.aviation.api_key),
+                    "mode": "live" if app_cfg.aviation.is_configured else "mock",
+                },
+                "opensky": telemetry_adapter.auth_status,
+                "twilio": {
+                    "configured": app_cfg.twilio.is_configured,
+                    "account_sid": mask_secret(app_cfg.twilio.account_sid),
+                    "sandbox_mode": app_cfg.twilio.sandbox_mode,
+                    "approved_recipient_count": len(app_cfg.twilio.approved_recipients),
+                    "mode": "live_ready" if app_cfg.twilio.is_configured else "not_configured",
+                },
             },
         }
     )
@@ -136,10 +259,15 @@ def dashboard_summary():
 
     flights = flight_query.all()
     gates = gate_query.all()
+    weather_by_airport, weather_items, weather_errors = _fetch_weather_by_airport(airport_code)
+    weather_summary, weather_source = _format_weather_summary(
+        airport_code, weather_items, weather_errors
+    )
     detected = detect_disruptions_from_db(
         session,
         airport_code=airport_code,
         thresholds=_thresholds(),
+        weather_by_airport=weather_by_airport,
     )
 
     total_flights = len(flights)
@@ -219,7 +347,8 @@ def dashboard_summary():
             },
             "operational_status": {
                 "overall": overall_status,
-                "weather": "Mock / provider status pending M1 live weather key",
+                "weather": weather_summary,
+                "weather_data_source": weather_source,
                 "runway_status": "Normal",
                 "telemetry_source": data_source,
                 "llm_status": "configured" if app_cfg.groq.is_configured else "unavailable",
@@ -563,6 +692,93 @@ def sync_telemetry():
 
 
 # ---------------------------------------------------------------------------
+# Weather & Aviation Schedules (Stage C: M1 + M4 Integration)
+# ---------------------------------------------------------------------------
+
+
+@api_bp.get("/weather")
+@login_required
+def get_weather():
+    airport_code, err = _parse_airport_param()
+    if err is not None:
+        return err
+
+    _, items, errors = _fetch_weather_by_airport(airport_code)
+    if not items and errors:
+        return _error(
+            "SERVICE_UNAVAILABLE",
+            errors[0]["message"],
+            503,
+        )
+
+    return jsonify(
+        {
+            "airport_code": airport_code,
+            "data_source": _aggregate_data_source(items, fallback="unavailable"),
+            "updated_at_utc": format_utc_iso(utc_now()),
+            "count": len(items),
+            "items": items,
+            "errors": errors,
+        }
+    )
+
+
+@api_bp.get("/schedules")
+@login_required
+def get_schedules():
+    airport_code, err = _parse_airport_param()
+    if err is not None:
+        return err
+
+    aviation_client = current_app.extensions["aviation_client"]
+    codes = sorted(SUPPORTED_AIRPORTS) if airport_code == "ALL" else [airport_code]
+    items: list[dict[str, Any]] = []
+    source_rows: list[dict[str, Any]] = []
+    providers: list[str] = []
+    errors: list[dict[str, str]] = []
+
+    for code in codes:
+        try:
+            res = aviation_client.get_airport_schedules(code)
+            source_rows.append({"data_source": res.data_source})
+            if res.provider not in providers:
+                providers.append(res.provider)
+            for row in res.data:
+                item = dict(row)
+                item.setdefault("airport_code", code)
+                item["data_source"] = res.data_source
+                item["provider"] = res.provider
+                items.append(item)
+        except ProviderError as exc:
+            errors.append(
+                {
+                    "airport_code": code,
+                    "code": exc.code,
+                    "message": exc.message,
+                }
+            )
+
+    if not source_rows and errors:
+        return _error(
+            "SERVICE_UNAVAILABLE",
+            errors[0]["message"],
+            503,
+        )
+
+    return jsonify(
+        {
+            "airport_code": airport_code,
+            "data_source": _aggregate_data_source(source_rows, fallback="unavailable"),
+            "providers": providers,
+            "updated_at_utc": format_utc_iso(utc_now()),
+            "count": len(items),
+            "items": items,
+            "errors": errors,
+        }
+    )
+
+
+# ---------------------------------------------------------------------------
 # Disruption Detection (D2.2 Integration)
 # ---------------------------------------------------------------------------
 
@@ -607,21 +823,26 @@ def run_disruption_detection():
         return err
 
     session = get_db_session()
+    weather_by_airport, weather_items, weather_errors = _fetch_weather_by_airport(airport_code)
+    _, weather_source = _format_weather_summary(airport_code, weather_items, weather_errors)
     detected = detect_disruptions_from_db(
         session,
         airport_code=airport_code,
         thresholds=_thresholds(),
+        weather_by_airport=weather_by_airport,
     )
     items = [d.to_dict() for d in detected]
     return jsonify(
         {
             "airport_code": airport_code,
             "data_source": _aggregate_data_source(items, fallback=current_app.config.get("DATA_MODE", "mock")),
+            "weather_data_source": weather_source,
             "detected_count": len(items),
             "thresholds": _thresholds().to_dict(),
             "updated_at_utc": format_utc_iso(utc_now()),
             "items": items,
             "agent_disruption_contexts": [d.to_disruption_context() for d in detected],
+            "weather_errors": weather_errors,
         }
     )
 
@@ -721,19 +942,26 @@ def recovery_latest():
             503,
         )
 
-    disruption = plan.disruption
-    flight = disruption.flight if disruption is not None else None
-    return jsonify(
-        {
-            "data_source": plan.data_source,
-            "is_simulation": plan.is_simulation,
-            "flight": flight.to_dict() if flight is not None else None,
-            "disruption": disruption.to_dict() if disruption is not None else None,
-            "recovery_plan": plan.to_dict(),
-            "notifications": [],
-            "errors": [],
-        }
-    )
+    return jsonify(_serialize_recovery_response(plan))
+
+
+@api_bp.get("/recovery/<plan_id>")
+@login_required
+def recovery_by_id(plan_id: str):
+    clean_id = plan_id.strip()
+    if not clean_id:
+        return _error("VALIDATION_ERROR", "plan_id is required.", 400, field="plan_id")
+
+    session = get_db_session()
+    plan = session.query(RecoveryPlan).filter(RecoveryPlan.plan_id == clean_id).one_or_none()
+    if plan is None:
+        return _error(
+            "RESOURCE_NOT_FOUND",
+            f"No recovery plan was found for ID {clean_id!r}.",
+            404,
+            field="plan_id",
+        )
+    return jsonify(_serialize_recovery_response(plan))
 
 
 # ---------------------------------------------------------------------------

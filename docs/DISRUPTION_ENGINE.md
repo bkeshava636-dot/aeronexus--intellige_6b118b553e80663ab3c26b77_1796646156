@@ -80,6 +80,7 @@ Escalations:
 
 ## 5. Integration Points
 
+- **M1 (`app/services/providers/`):** Weather and aviation adapters are mounted on `create_app()` and consumed via `GET /api/v1/weather`, `GET /api/v1/schedules`, `GET /api/v1/providers/status`, `/api/v1/dashboard/summary`, and `POST /api/v1/disruptions/detect`. `derive_weather_severity()` maps weather snapshots deterministically into `low | medium | high | critical | None` for optional `weather_by_airport` input on `detect_disruptions_from_db()`.
 - **M3 (`app/models/`):** Reads `Flight`, `Gate`, `Baggage`, `CrewMember`, and reuses `DATA_SOURCES`, `DISRUPTION_TYPES`, `DISRUPTION_SEVERITIES`, and UTC helpers directly (no duplicate models).
-- **M4 Flask routes (D3.1):** Pending wiring to `POST /api/v1/simulations`, `POST /api/v1/simulations/reset`, and dashboard/flight endpoints.
+- **M4 Flask routes (D3.1):** Wired to `GET /api/v1/dashboard/summary`, `GET /api/v1/disruptions`, `POST /api/v1/disruptions/detect`, `POST /api/v1/simulations`, `POST /api/v1/simulations/reset`, `GET /api/v1/recovery/latest`, and `GET /api/v1/recovery/<plan_id>`.
 - **M5 LangGraph pipeline (D3.2):** Both `DetectedDisruption.to_disruption_context()` and `SimulationResult.to_disruption_context()` emit the canonical `DisruptionContext` shape documented in `docs/AGENT_STATE.md`.

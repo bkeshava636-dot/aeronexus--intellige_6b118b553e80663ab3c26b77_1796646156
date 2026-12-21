@@ -313,21 +313,30 @@ def detect_disruptions_from_db(
     *,
     airport_code: str | None = None,
     thresholds: DisruptionThresholds | None = None,
+    weather_by_airport: Mapping[str, Mapping[str, Any]] | None = None,
     reference_time_utc: datetime | None = None,
     detected_at_utc: datetime | None = None,
 ) -> list[DetectedDisruption]:
     """Inspect M3 SQLAlchemy models in read-only mode and detect disruptions.
 
-    Never inserts, modifies, or deletes database rows.
+    Never inserts, modifies, or deletes database rows. When ``weather_by_airport``
+    is supplied, weather severity is derived deterministically per airport and
+    passed to the severity classifier.
     """
     from app.models.airport import Flight
     from app.models.operations import Baggage, CrewMember
+    from app.services.disruption.severity import derive_weather_severity
 
     cfg = thresholds or DisruptionThresholds()
     query = session.query(Flight)
     if airport_code and airport_code.strip().upper() != "ALL":
         query = query.filter(Flight.airport_code == airport_code.strip().upper())
     flights = query.all()
+
+    weather_severity_cache: dict[str, str | None] = {}
+    if weather_by_airport:
+        for code, wdata in weather_by_airport.items():
+            weather_severity_cache[code.strip().upper()] = derive_weather_severity(wdata)
 
     context_by_flight: dict[str, dict[str, Any]] = {}
     for flight in flights:
@@ -357,6 +366,7 @@ def detect_disruptions_from_db(
             "bags_at_risk": bags_at_risk,
             "crew_fdtl_risk": crew_fdtl_risk,
             "connecting_passengers": flight.connecting_passengers,
+            "weather_severity": weather_severity_cache.get(flight.airport_code.upper()),
         }
 
     return detect_disruptions(

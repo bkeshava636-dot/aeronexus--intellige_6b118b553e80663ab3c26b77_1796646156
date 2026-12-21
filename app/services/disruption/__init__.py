@@ -17,6 +17,7 @@ from app.services.disruption.severity import (
     SEVERITY_RANK,
     SeverityClassification,
     classify_severity,
+    derive_weather_severity,
 )
 from app.services.disruption.simulator import (
     SimulationRequest,
@@ -40,6 +41,7 @@ __all__ = [
     "SimulationValidationError",
     "classify_severity",
     "compute_delay_minutes",
+    "derive_weather_severity",
     "detect_disruptions",
     "detect_disruptions_from_db",
     "detect_flight_disruption",
