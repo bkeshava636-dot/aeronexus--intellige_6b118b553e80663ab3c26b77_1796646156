@@ -12,3 +12,6 @@ SQLAlchemy>=2.0,<3.0
 # Six-Agent Orchestration & QR Code Generation (M5)
 langgraph>=0.2.0
 qrcode>=7.4.0
+
+# Production WSGI server (Render / Railway)
+gunicorn>=22.0.0

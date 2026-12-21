@@ -1,0 +1,44 @@
+services:
+  - type: web
+    name: aeronexus
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python scripts/init_db.py && gunicorn wsgi:app --bind 0.0.0.0:$PORT --workers 2 --timeout 120
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: FLASK_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        value: sqlite:///aeronexus_local.db
+      - key: AERONEXUS_DATA_MODE
+        value: mock
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_PRIMARY_MODEL
+        value: openai/gpt-oss-120b
+      - key: GROQ_FALLBACK_MODEL
+        value: qwen/qwen3.8-27b
+      - key: GROQ_FALLBACK_MODELS
+        value: qwen/qwen3.8-27b,openai/gpt-oss-20b
+      - key: AVIATION_PROVIDER
+        value: aviationstack
+      - key: AVIATION_API_KEY
+        sync: false
+      - key: WEATHER_PROVIDER
+        value: openweathermap
+      - key: WEATHER_API_KEY
+        sync: false
+      - key: OPENSKY_CLIENT_ID
+        sync: false
+      - key: OPENSKY_CLIENT_SECRET
+        sync: false
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_WHATSAPP_FROM
+        value: whatsapp:+14155238886
+      - key: TWILIO_SANDBOX_MODE
+        value: "true"
+      - key: TWILIO_APPROVED_RECIPIENTS
+        sync: false
